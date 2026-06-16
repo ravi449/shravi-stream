@@ -5,7 +5,7 @@ const YOUTUBE = {
 };
 
 const SITE = {
-  siteUrl: "https://shravilifeinabroad.netlify.app",
+  siteUrl: "https://shravilifeinabroad.in",
   disqusShortname: "https-shravilifeinabroad-netlify-app",
   gaMeasurementId: "G-T6DZ6HCG54",
 };
