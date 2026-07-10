@@ -11,6 +11,28 @@
     setTimeout(() => t.remove(), timeout);
   }
 
+  // ── STRUCTURED DATA — series ItemList ──────────────────────────────
+  // Google renders this JS-built page, but many other crawlers/scrapers
+  // don't — so beyond fixing the raw content gap, this ItemList gives
+  // any renderer-capable crawler an explicit map of all 19 destinations
+  // without waiting on us to ship separate per-destination pages.
+  (function injectSeriesStructuredData() {
+    const itemList = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: SERIES.map((s, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: playlistUrl(s.id),
+        name: `${s.title} — ${s.sub}`,
+      })),
+    };
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(itemList);
+    document.head.appendChild(script);
+  })();
+
   // ── MARQUEES ──────────────────────────────────────────────────────
   // Fill the destination marquee from data, then duplicate each
   // sequence so the 50% translate loop is seamless.
@@ -53,7 +75,7 @@
 
   ring.innerHTML = heroDeck.map((s, i) => `
     <div class="ring-frame" data-i="${i}">
-      <img src="${thumbUrl(s, 'hq')}" alt="" decoding="async" />
+      <img src="${thumbUrl(s, 'hq')}" alt="${seriesAlt(s)}" decoding="async" />
       <span class="ring-label mono">${s.flag} ${s.title}</span>
       <button class="ring-play" aria-label="Play ${s.title}">▶</button>
       <button class="ring-close mono" aria-label="Close video" hidden>✕ CLOSE</button>
@@ -188,8 +210,11 @@
     stopPlayback();
     spotProgress = 0;
     $('hot-thumb').src = thumbUrl(s, 'hq');
+    $('hot-thumb').alt = seriesAlt(s);
     $('hot-flag').textContent = s.flag;
-    $('hot-badge').textContent = s.hot ? 'NEW' : 'SERIES';
+    const _badge = $('hot-badge');
+    _badge.textContent = s.hot ? 'JUST DROPPED' : 'SERIES';
+    _badge.classList.toggle('is-new', !!s.hot);
     $('hot-region').textContent = `${REGIONS[s.region]} — ${s.sub}`.toUpperCase();
     $('hot-title').textContent = s.title;
     $('hot-desc').textContent = s.desc;
@@ -271,7 +296,7 @@
     <button class="trend-item" data-id="${s.id}" aria-label="Load ${s.title} in the spotlight player">
       <span class="trend-rank" aria-hidden="true">${i + 1}</span>
       <span class="trend-thumb">
-        <img src="${thumbUrl(s, 'mq')}" alt="" loading="lazy" decoding="async" />
+        <img src="${thumbUrl(s, 'mq')}" alt="${seriesAlt(s)}" loading="lazy" decoding="async" />
       </span>
       <span class="trend-meta">
         <span class="trend-name">${s.flag} ${s.title}</span>
@@ -427,7 +452,7 @@
        data-region="${s.region}" data-search="${(s.title + ' ' + s.sub + ' ' + REGIONS[s.region]).toLowerCase()}">
       <span class="card-region">${REGIONS[s.region]}</span>
       <div class="card-thumb">
-        <img src="${thumbUrl(s, 'mq')}" alt="" loading="lazy" decoding="async" />
+        <img src="${thumbUrl(s, 'mq')}" alt="${seriesAlt(s)}" loading="lazy" decoding="async" />
       </div>
       <div class="card-body">
         <div class="card-title-row">
@@ -524,19 +549,27 @@
   $('year').textContent = new Date().getFullYear();
 
   // ── STICKY SUBSCRIBE BAR ──────────────────────────────────────────
-  const stickySub = $('sticky-sub');
-  if (!sessionStorage.getItem('sub-bar-dismissed')) {
-    new IntersectionObserver(([entry]) => {
-      stickySub.hidden = entry.isIntersecting || !!sessionStorage.getItem('sub-bar-dismissed');
-    }, { threshold: 0 }).observe($('top'));
+  // Deferred behind the cookie-consent decision (see below) so it never
+  // stacks visually with the consent banner on first visit.
+  let stickySubInitialized = false;
+  function initStickySub() {
+    if (stickySubInitialized) return;
+    stickySubInitialized = true;
+    const stickySub = $('sticky-sub');
+    if (!sessionStorage.getItem('sub-bar-dismissed')) {
+      new IntersectionObserver(([entry]) => {
+        stickySub.hidden = entry.isIntersecting || !!sessionStorage.getItem('sub-bar-dismissed');
+      }, { threshold: 0 }).observe($('top'));
+    }
+    $('sticky-sub-close').addEventListener('click', () => {
+      stickySub.hidden = true;
+      sessionStorage.setItem('sub-bar-dismissed', '1');
+    });
   }
-  $('sticky-sub-close').addEventListener('click', () => {
-    stickySub.hidden = true;
-    sessionStorage.setItem('sub-bar-dismissed', '1');
-  });
 
   // ── OUTBOUND CLICK TRACKING ───────────────────────────────────────
-  // Records which section converts visitors to YouTube.
+  // Records which section converts visitors to YouTube. No-ops until GA
+  // is actually loaded (window.gtag stays undefined until consent).
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href*="youtube.com"]');
     if (!link || typeof window.gtag !== 'function') return;
@@ -549,7 +582,8 @@
   });
 
   // ── ANALYTICS (Google Analytics) ──────────────────────────────────
-  if (SITE.gaMeasurementId) {
+  function loadAnalytics() {
+    if (!SITE.gaMeasurementId) return;
     const gtagScript = document.createElement('script');
     gtagScript.async = true;
     gtagScript.src = `https://www.googletagmanager.com/gtag/js?id=${SITE.gaMeasurementId}`;
@@ -561,7 +595,7 @@
   }
 
   // ── COMMENTS (Disqus) ─────────────────────────────────────────────
-  (function initComments() {
+  function loadComments() {
     const root = $('comments-root');
     const fallback = $('comments-fallback');
 
@@ -591,5 +625,75 @@
       fallback.hidden = false;
     };
     document.body.appendChild(embed);
-  })();
+  }
+
+  // ── COOKIE CONSENT GATE ───────────────────────────────────────────
+  // GA and Disqus both set cookies, so neither loads until the visitor
+  // decides. Choice persists in localStorage; the "Cookie settings"
+  // footer link lets them reopen the banner and change their mind.
+  const CONSENT_KEY = 'cookie-consent'; // 'granted' | 'denied'
+  const consentBanner = $('cookie-consent');
+
+  function grantConsent() {
+    localStorage.setItem(CONSENT_KEY, 'granted');
+    consentBanner.hidden = true;
+    loadAnalytics();
+    loadComments();
+    initStickySub();
+  }
+
+  function denyConsent() {
+    localStorage.setItem(CONSENT_KEY, 'denied');
+    consentBanner.hidden = true;
+    $('comments-fallback').hidden = false;
+    initStickySub();
+  }
+
+  $('cookie-accept').addEventListener('click', grantConsent);
+  $('cookie-decline').addEventListener('click', denyConsent);
+  $('cookie-manage').addEventListener('click', (e) => {
+    e.preventDefault();
+    consentBanner.hidden = false;
+  });
+
+  const existingConsent = localStorage.getItem(CONSENT_KEY);
+  if (existingConsent === 'granted') {
+    loadAnalytics();
+    loadComments();
+    initStickySub();
+  } else if (existingConsent === 'denied') {
+    $('comments-fallback').hidden = false;
+    initStickySub();
+  } else {
+    consentBanner.hidden = false;
+  }
+})();
+
+/* ── New video promo: click-to-play embed ── */
+(function initNewVideo() {
+  const NEWVID_ID = "RAsncgqoAzc";
+  const poster = document.getElementById("newvid-poster");
+  const playBtn = document.getElementById("newvid-play");
+  const playCta = document.getElementById("newvid-play-cta");
+  if (!poster || !playBtn) return;
+
+  function playNewVideo() {
+    if (poster.querySelector("iframe")) return;
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube.com/embed/${NEWVID_ID}?autoplay=1`;
+    iframe.title = "Top 3 Places in Athens — Greece Ep 2";
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    poster.innerHTML = "";
+    poster.appendChild(iframe);
+  }
+
+  playBtn.addEventListener("click", playNewVideo);
+  if (playCta) {
+    playCta.addEventListener("click", () => {
+      playNewVideo();
+      poster.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
 })();

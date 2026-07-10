@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Only one URL exists today because the site is currently a single page.
+  Add a <url> entry here for each destination/blog page as they ship
+  (see the content calendar) — that's the bigger fix the SEO audit
+  flagged, this file is just the plumbing for it.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://shravilifeinabroad.in/</loc>
+    <lastmod>2026-07-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

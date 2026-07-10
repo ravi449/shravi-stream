@@ -616,6 +616,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   padding: 0.35rem 0.8rem;
   border-radius: var(--r-sm);
 }
+/* Newest-series launch treatment: electric-blue pulsing "JUST DROPPED" pill */
+.hot-badge.is-new {
+  background: var(--blue-bright);
+  color: var(--white);
+  box-shadow: 0 0 0 2px var(--white), 0 4px 16px rgba(0, 167, 250, 0.55);
+  animation: badgePulse 1.9s ease-in-out infinite;
+}
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hot-badge.is-new { animation: none; }
+}
 .hot-poster.is-playing .hot-play,
 .hot-poster.is-playing .hot-thumb,
 .hot-poster.is-playing .hot-flag-mini,
@@ -1169,6 +1183,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   padding: clamp(1.25rem, 3vw, 2.5rem);
   max-width: 56rem;
 }
+.comments-prompt {
+  margin: 0 0 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid rgba(10, 10, 10, 0.12);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--black);
+}
 .comments-fallback a { color: var(--blue); font-weight: 700; }
 
 /* ════ SUBSCRIBE ════ */
@@ -1227,6 +1249,31 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   margin-bottom: -0.1em;
   user-select: none;
 }
+
+/* ════ COOKIE CONSENT ════ */
+.cookie-consent[hidden] { display: none; }
+.cookie-consent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  background: var(--black);
+  border-bottom: 3px solid var(--blue-bright);
+  animation: cookie-in 0.35s ease-out;
+}
+@keyframes cookie-in {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+.cookie-consent-msg { color: var(--white); opacity: 0.9; max-width: 46ch; }
+.cookie-consent-ctas { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 
 /* ════ STICKY SUBSCRIBE BAR ════ */
 .sticky-sub[hidden] { display: none; }
@@ -1358,4 +1405,127 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     transition-duration: 0.01ms !important;
   }
   html { scroll-behavior: auto; }
+}
+
+/* ════ NEW VIDEO PROMO ════ */
+.newvid {
+  padding: clamp(48px, 7vw, 88px) clamp(20px, 6vw, 72px);
+  background: var(--navy);
+}
+
+.newvid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.newvid-eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+.newvid-heading {
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 800;
+}
+
+.newvid-card {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 1.2fr;
+  border: 3px solid var(--white);
+  border-radius: var(--r-md);
+  background: var(--blue);
+  overflow: hidden;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.35);
+}
+
+.newvid-poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  border-right: 3px solid var(--white);
+  background: var(--black);
+}
+
+.newvid-poster iframe,
+.newvid-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+.newvid-play {
+  position: relative;
+  z-index: 2;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 3px solid var(--white);
+  background: var(--yellow);
+  color: var(--white);
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.newvid-play:hover { transform: scale(1.08); }
+
+.newvid-badge {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--white);
+  background: var(--yellow);
+  color: var(--white);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.newvid-body {
+  padding: clamp(24px, 4vw, 44px);
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+
+.newvid-region {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--mint);
+}
+
+.newvid-title {
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.newvid-desc {
+  max-width: 52ch;
+  line-height: 1.55;
+  color: var(--grey);
+}
+
+.newvid-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .newvid-card { grid-template-columns: 1fr; }
+  .newvid-poster { border-right: none; border-bottom: 3px solid var(--white); min-height: 220px; }
 }
