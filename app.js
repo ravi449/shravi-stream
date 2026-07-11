@@ -671,7 +671,7 @@
 
 /* ── New video promo: click-to-play embed ── */
 (function initNewVideo() {
-  const NEWVID_ID = "RAsncgqoAzc";
+  const NEWVID_ID = "ACAY7TViiSE";
   const poster = document.getElementById("newvid-poster");
   const playBtn = document.getElementById("newvid-play");
   const playCta = document.getElementById("newvid-play-cta");
@@ -681,7 +681,7 @@
     if (poster.querySelector("iframe")) return;
     const iframe = document.createElement("iframe");
     iframe.src = `https://www.youtube.com/embed/${NEWVID_ID}?autoplay=1`;
-    iframe.title = "Top 3 Places in Athens — Greece Ep 2";
+    iframe.title = "Athens to Santorini by Ferry — Greece Ep 3";
     iframe.allow =
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     iframe.allowFullscreen = true;
