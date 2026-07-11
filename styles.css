@@ -4,11 +4,11 @@
    ════════════════════════════════════════════════ */
 
 :root {
-  --blue:        #1668E3;
-  --blue-bright: #59A1FF;
-  --navy:        #0D2B52;
-  --yellow:      #FFC845;
-  --black:       #0F2647;
+  --blue:        #0054FA;
+  --blue-bright: #00A7FA;
+  --navy:        #08193B;
+  --yellow:      #FF6B5B;
+  --black:       #0A0A0A;
   --white:       #FFFFFF;
   --grey:        #E2F0FF;
   --peach:       #EBBF9A;
@@ -32,7 +32,7 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--body);
-  background: #F4F9FF;
+  background: var(--blue);
   color: var(--white);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -79,12 +79,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .btn:active { transform: translate(0, 0); }
 
 .btn-yellow {
-  background: linear-gradient(180deg, #FFD86B 0%, #FFC845 55%, #F0B32E 100%);
-  color: #3A2C00;
-  box-shadow: 0 0 18px rgba(255, 200, 69, 0.4);
+  background: linear-gradient(180deg, #FF8A7D 0%, #FF6B5B 55%, #E8503F 100%);
+  color: var(--white);
+  box-shadow: 0 0 18px rgba(255, 107, 91, 0.35);
 }
 .btn-yellow:hover {
-  box-shadow: 4px 4px 0 var(--black), 0 0 28px rgba(255, 200, 69, 0.55);
+  box-shadow: 4px 4px 0 var(--black), 0 0 28px rgba(255, 107, 91, 0.5);
 }
 
 .btn-blue {
@@ -103,11 +103,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border-color: var(--white);
   color: var(--white);
 }
-.hero .btn-line {
-  border-color: var(--black);
-  color: var(--black);
-}
-.hero .btn-line:hover { background: var(--black); color: var(--white); }
 .btn-line:hover { background: var(--white); color: var(--blue); }
 
 .btn-line-dark {
@@ -211,11 +206,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .hero {
   position: relative;
   padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
-  background-color: #F4F9FF;
-  background-image: linear-gradient(180deg, #FFFFFF 0%, #E8F2FF 100%);
+  background-color: #070f28;
+  background-image: linear-gradient(180deg, #0b1a3c 0%, #070f28 100%);
   /* soft vignette into the next section */
-  box-shadow: inset 0 -90px 120px -50px rgba(170, 200, 240, 0.55);
-  color: var(--black);
+  box-shadow: inset 0 -90px 120px -50px rgba(3, 7, 24, 0.7);
   text-align: center;
   overflow: hidden;
 }
@@ -267,7 +261,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   font-family: var(--display);
   font-size: clamp(2.4rem, 6vw, 4.5rem);
 }
-.hero-line-accent { color: var(--blue); }
+.hero-line-accent { color: var(--yellow); }
 
 .hero-under {
   max-width: 46rem;
@@ -319,7 +313,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     rgba(0, 130, 255, 0.55) 40%,
     rgba(10, 30, 90, 0) 72%);
   filter: blur(6px);
-  box-shadow: 0 0 90px 22px rgba(22, 104, 227, 0.28);
+  box-shadow: 0 0 130px 30px rgba(0, 140, 255, 0.45);
   transform: translate(-50%, -50%) translateZ(0);
 }
 .hero-stage::after {
@@ -397,8 +391,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .ring-frame.is-front {
   /* lifted, lit, casting onto the wheel below */
   box-shadow:
-    0 26px 50px -12px rgba(13, 43, 82, 0.4),
-    10px 10px 0 rgba(13, 43, 82, 0.3);
+    0 26px 50px -12px rgba(0, 0, 0, 0.7),
+    10px 10px 0 rgba(0, 0, 0, 0.55);
 }
 
 .ring-play {
