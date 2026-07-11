@@ -286,8 +286,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   --ring-w: min(540px, 80vw);
   position: relative;
   width: 100%;
-  height: calc(var(--ring-w) * 9 / 16 + 60px);
-  margin: 1.6rem auto 0;
+  height: calc(var(--ring-w) * 9 / 16 + 34px);
+  margin: 0.5rem auto 0;
   /* deeper perspective + looking slightly down on the wheel = stronger 3D */
   perspective: 820px;
   perspective-origin: 50% 28%;
@@ -339,6 +339,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   inset: 0;
   z-index: 1;
   transform-style: preserve-3d;
+  will-change: transform;
 }
 /* ground shadow disc — anchors the wheel to a floor plane */
 .hero-ring::after {
@@ -366,6 +367,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--navy);
   overflow: hidden;
   backface-visibility: hidden;
+  will-change: transform;
   transition: filter 0.5s ease, transform 0.45s ease;
 }
 .ring-frame img {
@@ -387,7 +389,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 /* frames on the far side of the wheel fade deeper into the distance */
 .ring-frame.is-back {
-  filter: brightness(0.2) saturate(0.45) blur(2.2px);
+  filter: brightness(0.2) saturate(0.45);
 }
 .ring-frame.is-front {
   /* lifted, lit, casting onto the wheel below */

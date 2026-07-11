@@ -87,7 +87,9 @@
   const ringFrontIndex = () =>
     ((Math.round(-ringAngle / RING_ANGLE) % RING_N) + RING_N) % RING_N;
 
+  let ringLastFront = -1;
   function layoutRing() {
+    ringLastFront = -1;
     const w = ringFrames[0].offsetWidth;
     ringR = Math.round(((w / 2) / Math.tan(Math.PI / RING_N)) * RING_SPACING);
     ringFrames.forEach((f, i) => {
@@ -100,6 +102,8 @@
     // slight rotateX tilt = looking down on a real wheel -> much stronger 3D
     ring.style.transform = `translateZ(${-ringR}px) rotateX(-7deg) rotateY(${ringAngle}deg)`;
     const front = ringFrontIndex();
+    if (front === ringLastFront) return; // per-frame styles only change on front swap
+    ringLastFront = front;
     ringFrames.forEach((f, i) => {
       const isFront = i === front;
       const rel = ((i * RING_ANGLE + ringAngle) % 360 + 360) % 360;
