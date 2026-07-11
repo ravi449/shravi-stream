@@ -286,11 +286,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   --ring-w: min(540px, 80vw);
   position: relative;
   width: 100%;
-  height: calc(var(--ring-w) * 9 / 16 + 34px);
-  margin: 0.5rem auto 0;
+  height: calc(var(--ring-w) * 9 / 16 + 52px);
+  margin: 0.8rem auto 0;
   /* deeper perspective + looking slightly down on the wheel = stronger 3D */
-  perspective: 820px;
-  perspective-origin: 50% 28%;
+  perspective: 1000px;
+  perspective-origin: 50% 30%;
 }
 
 /* glowing 3D globe the videos orbit */
@@ -314,16 +314,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     rgba(10, 30, 90, 0) 72%);
   filter: blur(6px);
   box-shadow: 0 0 130px 30px rgba(0, 140, 255, 0.45);
-  animation: orb-pulse 6s ease-in-out infinite;
+  transform: translate(-50%, -50%) translateZ(0);
 }
 .hero-stage::after {
   width: 74%;
   aspect-ratio: 1;
   background: conic-gradient(from 0deg,
-    transparent 0%, rgba(140, 225, 255, 0.16) 22%,
-    transparent 48%, rgba(140, 225, 255, 0.16) 72%, transparent 100%);
-  filter: blur(3px);
-  animation: orb-spin 16s linear infinite;
+    transparent 0%, rgba(140, 225, 255, 0.14) 22%,
+    transparent 48%, rgba(140, 225, 255, 0.14) 72%, transparent 100%);
 }
 @keyframes orb-pulse {
   0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
@@ -367,7 +365,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--navy);
   overflow: hidden;
   backface-visibility: hidden;
-  will-change: transform;
   transition: filter 0.5s ease, transform 0.45s ease;
 }
 .ring-frame img {
@@ -384,7 +381,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border: 0;
 }
 .ring-frame:not(.is-front) {
-  filter: brightness(0.38) saturate(0.7) blur(1px);
+  filter: brightness(0.38) saturate(0.7);
   cursor: pointer;
 }
 /* frames on the far side of the wheel fade deeper into the distance */

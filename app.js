@@ -100,7 +100,7 @@
 
   function applyRing() {
     // slight rotateX tilt = looking down on a real wheel -> much stronger 3D
-    ring.style.transform = `translateZ(${-ringR}px) rotateX(-7deg) rotateY(${ringAngle}deg)`;
+    ring.style.transform = `translateZ(${-ringR}px) rotateX(-4deg) rotateY(${ringAngle}deg)`;
     const front = ringFrontIndex();
     if (front === ringLastFront) return; // per-frame styles only change on front swap
     ringLastFront = front;
@@ -112,7 +112,7 @@
       f.classList.toggle('is-back', depth < -0.45);
       // the front frame leans out of the wheel toward the viewer
       f.style.transform = isFront
-        ? `${f.dataset.base} translateZ(46px) scale(1.05)`
+        ? `${f.dataset.base} translateZ(20px) scale(1.02)`
         : f.dataset.base;
     });
   }
