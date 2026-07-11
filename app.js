@@ -99,8 +99,9 @@
   }
 
   function applyRing() {
-    // slight rotateX tilt = looking down on a real wheel -> much stronger 3D
-    ring.style.transform = `translateZ(${-ringR}px) rotateX(-4deg) rotateY(${ringAngle}deg)`;
+    // no rotateX tilt: at this wheel radius even a few degrees drops the
+    // front card ~150px into the hero text below
+    ring.style.transform = `translateZ(${-ringR}px) rotateY(${ringAngle}deg)`;
     const front = ringFrontIndex();
     if (front === ringLastFront) return; // per-frame styles only change on front swap
     ringLastFront = front;
