@@ -91,14 +91,26 @@
     const w = ringFrames[0].offsetWidth;
     ringR = Math.round(((w / 2) / Math.tan(Math.PI / RING_N)) * RING_SPACING);
     ringFrames.forEach((f, i) => {
-      f.style.transform = `rotateY(${i * RING_ANGLE}deg) translateZ(${ringR}px)`;
+      f.dataset.base = `rotateY(${i * RING_ANGLE}deg) translateZ(${ringR}px)`;
+      f.style.transform = f.dataset.base;
     });
   }
 
   function applyRing() {
-    ring.style.transform = `translateZ(${-ringR}px) rotateY(${ringAngle}deg)`;
+    // slight rotateX tilt = looking down on a real wheel -> much stronger 3D
+    ring.style.transform = `translateZ(${-ringR}px) rotateX(-7deg) rotateY(${ringAngle}deg)`;
     const front = ringFrontIndex();
-    ringFrames.forEach((f, i) => f.classList.toggle('is-front', i === front));
+    ringFrames.forEach((f, i) => {
+      const isFront = i === front;
+      const rel = ((i * RING_ANGLE + ringAngle) % 360 + 360) % 360;
+      const depth = Math.cos((rel * Math.PI) / 180); // 1 = front, -1 = back
+      f.classList.toggle('is-front', isFront);
+      f.classList.toggle('is-back', depth < -0.45);
+      // the front frame leans out of the wheel toward the viewer
+      f.style.transform = isFront
+        ? `${f.dataset.base} translateZ(46px) scale(1.05)`
+        : f.dataset.base;
+    });
   }
 
   layoutRing();
@@ -117,7 +129,7 @@
       const r = stageEl.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
       const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-      stageEl.style.transform = `rotateY(${(dx * 5).toFixed(2)}deg) rotateX(${(-dy * 3).toFixed(2)}deg)`;
+      stageEl.style.transform = `rotateY(${(dx * 8).toFixed(2)}deg) rotateX(${(-dy * 5).toFixed(2)}deg)`;
     });
     heroEl.addEventListener('mouseleave', () => { stageEl.style.transform = ''; });
   }

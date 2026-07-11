@@ -289,8 +289,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   height: calc(var(--ring-w) * 9 / 16 + 60px);
   margin: 1.6rem auto 0;
   /* deeper perspective + looking slightly down on the wheel = stronger 3D */
-  perspective: 1050px;
-  perspective-origin: 50% 32%;
+  perspective: 820px;
+  perspective-origin: 50% 28%;
 }
 
 /* glowing 3D globe the videos orbit */
@@ -340,6 +340,19 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   z-index: 1;
   transform-style: preserve-3d;
 }
+/* ground shadow disc — anchors the wheel to a floor plane */
+.hero-ring::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -38px;
+  width: 96%;
+  height: 78px;
+  transform: translateX(-50%) rotateX(76deg);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 68%);
+  filter: blur(9px);
+  pointer-events: none;
+}
 
 .ring-frame {
   position: absolute;
@@ -353,7 +366,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--navy);
   overflow: hidden;
   backface-visibility: hidden;
-  transition: filter 0.5s ease;
+  transition: filter 0.5s ease, transform 0.45s ease;
 }
 .ring-frame img {
   width: 100%;
@@ -369,8 +382,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border: 0;
 }
 .ring-frame:not(.is-front) {
-  filter: brightness(0.4) saturate(0.75) blur(0.6px);
+  filter: brightness(0.38) saturate(0.7) blur(1px);
   cursor: pointer;
+}
+/* frames on the far side of the wheel fade deeper into the distance */
+.ring-frame.is-back {
+  filter: brightness(0.2) saturate(0.45) blur(2.2px);
 }
 .ring-frame.is-front {
   /* lifted, lit, casting onto the wheel below */
