@@ -87,34 +87,28 @@
   const ringFrontIndex = () =>
     ((Math.round(-ringAngle / RING_ANGLE) % RING_N) + RING_N) % RING_N;
 
-  let ringLastFront = -1;
+  // GLOBE ORBIT — cards circle the globe like satellites: wide ellipse,
+  // rising & shrinking behind the globe, dipping & growing in front.
+  let orbitRx = 0;
+  const ORBIT_RY = 64;
   function layoutRing() {
-    ringLastFront = -1;
-    const w = ringFrames[0].offsetWidth;
-    ringR = Math.round(((w / 2) / Math.tan(Math.PI / RING_N)) * RING_SPACING);
-    ringFrames.forEach((f, i) => {
-      f.dataset.base = `rotateY(${i * RING_ANGLE}deg) translateZ(${ringR}px)`;
-      f.style.transform = f.dataset.base;
-    });
+    const cardW = ringFrames[0].offsetWidth;
+    const sw = ring.offsetWidth || window.innerWidth;
+    orbitRx = Math.min(sw / 2 - cardW * 0.22, 700);
   }
 
   function applyRing() {
-    // no rotateX tilt: at this wheel radius even a few degrees drops the
-    // front card ~150px into the hero text below
-    ring.style.transform = `translateZ(${-ringR}px) rotateY(${ringAngle}deg)`;
     const front = ringFrontIndex();
-    if (front === ringLastFront) return; // per-frame styles only change on front swap
-    ringLastFront = front;
     ringFrames.forEach((f, i) => {
-      const isFront = i === front;
-      const rel = ((i * RING_ANGLE + ringAngle) % 360 + 360) % 360;
-      const depth = Math.cos((rel * Math.PI) / 180); // 1 = front, -1 = back
-      f.classList.toggle('is-front', isFront);
-      f.classList.toggle('is-back', depth < -0.45);
-      // the front frame leans out of the wheel toward the viewer
-      f.style.transform = isFront
-        ? `${f.dataset.base} translateZ(20px) scale(1.02)`
-        : f.dataset.base;
+      const th = ((ringAngle + i * RING_ANGLE) * Math.PI) / 180;
+      const depth = Math.cos(th);            // 1 = front, -1 = behind the globe
+      const x = Math.sin(th) * orbitRx;
+      const y = depth * ORBIT_RY * 0.55;     // front dips low, back rises high
+      const s = 0.55 + ((depth + 1) / 2) * 0.6; // scale 0.55 (back) → 1.15 (front)
+      f.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+      f.style.zIndex = depth > 0 ? 20 + Math.round(depth * 10) : depth > -0.35 ? 8 : 2;
+      f.classList.toggle('is-front', i === front);
+      f.classList.toggle('is-back', depth < -0.2);
     });
   }
 
@@ -134,7 +128,7 @@
       const r = stageEl.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
       const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-      stageEl.style.transform = `rotateY(${(dx * 8).toFixed(2)}deg) rotateX(${(-dy * 5).toFixed(2)}deg)`;
+      stageEl.style.transform = `translate3d(${(dx * 14).toFixed(1)}px, ${(dy * 8).toFixed(1)}px, 0)`;
     });
     heroEl.addEventListener('mouseleave', () => { stageEl.style.transform = ''; });
   }

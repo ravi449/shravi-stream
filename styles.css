@@ -283,14 +283,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* ── Circular rotating carousel — the star of the hero ── */
 .hero-stage {
-  --ring-w: min(540px, 80vw);
+  --ring-w: min(430px, 64vw);
   position: relative;
   width: 100%;
-  height: calc(var(--ring-w) * 9 / 16 + 52px);
+  height: calc(var(--ring-w) * 9 / 16 + 130px);
   margin: 0.8rem auto 0;
-  /* deeper perspective + looking slightly down on the wheel = stronger 3D */
-  perspective: 1000px;
-  perspective-origin: 50% 30%;
 }
 
 /* glowing 3D globe the videos orbit */
@@ -306,22 +303,21 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   pointer-events: none;
 }
 .hero-stage::before {
-  width: 58%;
+  width: clamp(150px, 24vw, 220px);
   aspect-ratio: 1;
-  background: radial-gradient(circle at 38% 34%,
-    rgba(150, 230, 255, 0.95),
-    rgba(0, 130, 255, 0.55) 40%,
-    rgba(10, 30, 90, 0) 72%);
-  filter: blur(6px);
-  box-shadow: 0 0 130px 30px rgba(0, 140, 255, 0.45);
+  background: radial-gradient(circle at 36% 32%,
+    #bdeaff 0%, #2f9bff 45%, #0a2a7a 78%, #061a4e 100%);
+  box-shadow:
+    0 0 90px 24px rgba(0, 140, 255, 0.5),
+    inset -18px -14px 40px rgba(0, 0, 20, 0.55);
   transform: translate(-50%, -50%) translateZ(0);
 }
 .hero-stage::after {
-  width: 74%;
+  width: clamp(162px, 25.5vw, 234px);
   aspect-ratio: 1;
   background: conic-gradient(from 0deg,
-    transparent 0%, rgba(140, 225, 255, 0.14) 22%,
-    transparent 48%, rgba(140, 225, 255, 0.14) 72%, transparent 100%);
+    transparent 0%, rgba(160, 230, 255, 0.28) 20%, transparent 45%);
+  animation: orb-spin 18s linear infinite;
 }
 @keyframes orb-pulse {
   0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
@@ -336,36 +332,20 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   position: absolute;
   inset: 0;
   z-index: 1;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-/* ground shadow disc — anchors the wheel to a floor plane */
-.hero-ring::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -38px;
-  width: 96%;
-  height: 78px;
-  transform: translateX(-50%) rotateX(76deg);
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 68%);
-  filter: blur(9px);
-  pointer-events: none;
 }
 
 .ring-frame {
   position: absolute;
-  top: 14px;
+  top: 50%;
   left: 50%;
   width: var(--ring-w);
-  margin-left: calc(var(--ring-w) / -2);
   aspect-ratio: 16 / 9;
   border: 3px solid var(--black);
   border-radius: var(--r-md);
   background: var(--navy);
   overflow: hidden;
-  backface-visibility: hidden;
-  transition: filter 0.5s ease, transform 0.45s ease;
+  will-change: transform;
+  transition: filter 0.5s ease;
 }
 .ring-frame img {
   width: 100%;
@@ -381,12 +361,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border: 0;
 }
 .ring-frame:not(.is-front) {
-  filter: brightness(0.38) saturate(0.7);
+  filter: brightness(0.55) saturate(0.8);
   cursor: pointer;
 }
-/* frames on the far side of the wheel fade deeper into the distance */
+/* frames passing behind the globe fade into the distance */
 .ring-frame.is-back {
-  filter: brightness(0.2) saturate(0.45);
+  filter: brightness(0.28) saturate(0.5);
 }
 .ring-frame.is-front {
   /* lifted, lit, casting onto the wheel below */
