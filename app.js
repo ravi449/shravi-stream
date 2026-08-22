@@ -13,10 +13,9 @@
 
   // ── STRUCTURED DATA — series ItemList ──────────────────────────────
   // Google renders this JS-built page, but many other crawlers/scrapers
-  // don't — so this ItemList gives any renderer-capable crawler an
-  // explicit map of all 19 destinations. Each entry now points at its
-  // own /destinations/*.html page (own meta tags + VideoObject schema)
-  // rather than straight out to YouTube, now that those pages exist.
+  // don't — so beyond fixing the raw content gap, this ItemList gives
+  // any renderer-capable crawler an explicit map of all 19 destinations
+  // without waiting on us to ship separate per-destination pages.
   (function injectSeriesStructuredData() {
     const itemList = {
       '@context': 'https://schema.org',
@@ -24,7 +23,7 @@
       itemListElement: SERIES.map((s, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        url: `${SITE.siteUrl}/${destinationUrl(s)}`,
+        url: playlistUrl(s.id),
         name: `${s.title} — ${s.sub}`,
       })),
     };
@@ -340,7 +339,7 @@
   $('trend-next').addEventListener('click', () => trendTrack.scrollBy({ left: trendStep(), behavior: 'smooth' }));
 
   // ── 5-YEAR JOURNEY REEL (auto-playing recap) ──────────────────────
-  const START_YEAR = 2021; // channel start year — confirmed
+  const START_YEAR = 2021; // TODO: confirm the channel's real start year
   const COUNTRY_COUNT = new Set(SERIES.map((s) => s.flag)).size;
   const reelScenes = [
     { kind: 'intro', big: '5 Years<br>of Wander', sub: `Since ${START_YEAR} · Shreya &amp; Ravi`, dur: 3600 },
@@ -549,12 +548,8 @@
   document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
 
   // ── FOOTER ────────────────────────────────────────────────────────
-  // Links to each series' own destination page (internal, crawlable)
-  // rather than straight out to YouTube — the grid/hero/trending cards
-  // above still link out to YouTube directly, this is just the site's
-  // internal link directory.
   $('footer-series').innerHTML = SERIES
-    .map((s) => `<a href="${destinationUrl(s)}">${s.flag} ${s.title}</a>`)
+    .map((s) => `<a href="${playlistUrl(s.id)}" target="_blank" rel="noopener noreferrer">${s.flag} ${s.title}</a>`)
     .join('');
 
   $('footer-regions').innerHTML = Object.entries(REGIONS)
@@ -693,7 +688,7 @@
 
 /* ── New video promo: click-to-play embed ── */
 (function initNewVideo() {
-  const NEWVID_ID = "sUXbhcJyazs";
+  const NEWVID_ID = "gSvHiqEpprg";
   const poster = document.getElementById("newvid-poster");
   const playBtn = document.getElementById("newvid-play");
   const playCta = document.getElementById("newvid-play-cta");
@@ -703,7 +698,7 @@
     if (poster.querySelector("iframe")) return;
     const iframe = document.createElement("iframe");
     iframe.src = `https://www.youtube.com/embed/${NEWVID_ID}?autoplay=1`;
-    iframe.title = "Secret Sunset Spot in Santorini — Akrotiri & Red Beach, Greece Ep 6";
+    iframe.title = "Athens to Santorini by Ferry — Greece Ep 3";
     iframe.allow =
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     iframe.allowFullscreen = true;

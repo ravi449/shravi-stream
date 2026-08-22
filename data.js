@@ -266,7 +266,7 @@ function seriesAlt(s) {
 }
 
 // Matches the slugs used to generate /destinations/*.html — keep in sync
-// with gen_destinations.py's slugify() if either one changes.
+// with gen_destinations_v2.py's slugify() if either one changes.
 function slugify(title) {
   return title
     .replace(/ø/gi, "o")
@@ -277,7 +277,7 @@ function slugify(title) {
     .replace(/^-+|-+$/g, "");
 }
 
-// Each series now has a real on-site landing page (own meta tags, embed,
+// Each series has a real on-site landing page (own meta tags, embed,
 // VideoObject schema) instead of only ever linking straight out to YouTube.
 function destinationUrl(s) {
   return `destinations/${slugify(s.title)}.html`;
