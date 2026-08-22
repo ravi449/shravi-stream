@@ -13,6 +13,18 @@ const SITE = {
 // Card tints cycle through the pastel palette (ApeChain-style app cards)
 const SERIES = [
   {
+    id: "PLQTrE7CzfMgw",
+    thumb: "_v_0mkGOZKU",
+    title: "Greece",
+    sub: "Athens & Ancient Wonders",
+    region: "europe",
+    flag: "🇬🇷",
+    tint: "#98FFF9",
+    desc: "From Düsseldorf to Athens — ancient ruins, Aegean blue, Greek food, and our newest full series.",
+    hot: true,
+    spotlight: true,
+  },
+  {
     id: "PL1fmFICKiHAG94wzaMXeWvc6r12skEfqo",
     thumb: "ioOFl9upwz8",
     title: "Tromsø",
@@ -20,8 +32,7 @@ const SERIES = [
     region: "europe",
     flag: "🇳🇴",
     tint: "#89D0FF",
-    desc: "Arctic views, snowy streets, and aurora-hunting moments. The newest full series.",
-    hot: true,
+    desc: "Arctic views, snowy streets, and aurora-hunting moments across Norway.",
     spotlight: true,
   },
   {
@@ -208,15 +219,48 @@ const REGIONS = {
   life:   "Life Abroad",
 };
 
+// Card tints are colour-coded by region (Europe = blues, Japan = pinks,
+// Asia = marigold, Life Abroad = mint) with a few shades each for rhythm,
+// so colour doubles as wayfinding. This overrides each series' `tint`.
+const REGION_TINTS = {
+  europe: ["#7FC4FF", "#5AA9F5", "#9AD0FF"],
+  japan:  ["#F6A8D8", "#F58FC0", "#FBC0E6"],
+  asia:   ["#FFC24B", "#FFD27A", "#FFB020"],
+  life:   ["#7BE0C0", "#5FD3B0", "#A0EAD5"],
+};
+(function assignRegionTints() {
+  const seen = {};
+  SERIES.forEach((s) => {
+    const shades = REGION_TINTS[s.region] || ["#89D0FF"];
+    const i = seen[s.region] || 0;
+    s.tint = shades[i % shades.length];
+    seen[s.region] = i + 1;
+  });
+})();
+
+// Accepts a playlist ID ("PL…") or a single video ID. Playlist entries link/embed
+// the whole series; a bare video ID links/embeds just that video (used until a
+// series' playlist is created).
 function playlistUrl(id) {
-  return `https://www.youtube.com/playlist?list=${id}`;
+  return id && id.startsWith("PL")
+    ? `https://www.youtube.com/playlist?list=${id}`
+    : `https://www.youtube.com/watch?v=${id}`;
 }
 
 function embedUrl(id) {
-  return `https://www.youtube.com/embed/videoseries?list=${id}`;
+  return id && id.startsWith("PL")
+    ? `https://www.youtube.com/embed/videoseries?list=${id}`
+    : `https://www.youtube.com/embed/${id}?`;
 }
 
 // size: "mq" = 320×180 (cards), "hq" = 480×360 (featured poster)
 function thumbUrl(s, size = "mq") {
   return `https://i.ytimg.com/vi/${s.thumb}/${size}default.jpg`;
+}
+
+// Consistent, descriptive alt text for series thumbnails — used by the hero
+// ring, trending carousel, and series grid so destination images carry real
+// keyword/context signal instead of empty alt attributes.
+function seriesAlt(s) {
+  return `${s.flag} ${s.title} — ${s.sub} (${REGIONS[s.region]}) — Shravi Life in Abroad travel series`;
 }

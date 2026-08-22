@@ -339,7 +339,7 @@
   $('trend-next').addEventListener('click', () => trendTrack.scrollBy({ left: trendStep(), behavior: 'smooth' }));
 
   // ── 5-YEAR JOURNEY REEL (auto-playing recap) ──────────────────────
-  const START_YEAR = 2021; // TODO: confirm the channel's real start year
+  const START_YEAR = 2021; // channel start year — confirmed
   const COUNTRY_COUNT = new Set(SERIES.map((s) => s.flag)).size;
   const reelScenes = [
     { kind: 'intro', big: '5 Years<br>of Wander', sub: `Since ${START_YEAR} · Shreya &amp; Ravi`, dur: 3600 },
@@ -688,7 +688,7 @@
 
 /* ── New video promo: click-to-play embed ── */
 (function initNewVideo() {
-  const NEWVID_ID = "ACAY7TViiSE";
+  const NEWVID_ID = "sUXbhcJyazs";
   const poster = document.getElementById("newvid-poster");
   const playBtn = document.getElementById("newvid-play");
   const playCta = document.getElementById("newvid-play-cta");
@@ -698,7 +698,7 @@
     if (poster.querySelector("iframe")) return;
     const iframe = document.createElement("iframe");
     iframe.src = `https://www.youtube.com/embed/${NEWVID_ID}?autoplay=1`;
-    iframe.title = "Athens to Santorini by Ferry — Greece Ep 3";
+    iframe.title = "Secret Sunset Spot in Santorini — Akrotiri & Red Beach, Greece Ep 6";
     iframe.allow =
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     iframe.allowFullscreen = true;
