@@ -264,3 +264,21 @@ function thumbUrl(s, size = "mq") {
 function seriesAlt(s) {
   return `${s.flag} ${s.title} — ${s.sub} (${REGIONS[s.region]}) — Shravi Life in Abroad travel series`;
 }
+
+// Matches the slugs used to generate /destinations/*.html — keep in sync
+// with gen_destinations.py's slugify() if either one changes.
+function slugify(title) {
+  return title
+    .replace(/ø/gi, "o")
+    .normalize("NFKD")
+    .replace(new RegExp("[\\u0300-\\u036f]", "g"), "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// Each series now has a real on-site landing page (own meta tags, embed,
+// VideoObject schema) instead of only ever linking straight out to YouTube.
+function destinationUrl(s) {
+  return `destinations/${slugify(s.title)}.html`;
+}

@@ -13,9 +13,10 @@
 
   // ── STRUCTURED DATA — series ItemList ──────────────────────────────
   // Google renders this JS-built page, but many other crawlers/scrapers
-  // don't — so beyond fixing the raw content gap, this ItemList gives
-  // any renderer-capable crawler an explicit map of all 19 destinations
-  // without waiting on us to ship separate per-destination pages.
+  // don't — so this ItemList gives any renderer-capable crawler an
+  // explicit map of all 19 destinations. Each entry now points at its
+  // own /destinations/*.html page (own meta tags + VideoObject schema)
+  // rather than straight out to YouTube, now that those pages exist.
   (function injectSeriesStructuredData() {
     const itemList = {
       '@context': 'https://schema.org',
@@ -23,7 +24,7 @@
       itemListElement: SERIES.map((s, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        url: playlistUrl(s.id),
+        url: `${SITE.siteUrl}/${destinationUrl(s)}`,
         name: `${s.title} — ${s.sub}`,
       })),
     };
@@ -548,8 +549,12 @@
   document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
 
   // ── FOOTER ────────────────────────────────────────────────────────
+  // Links to each series' own destination page (internal, crawlable)
+  // rather than straight out to YouTube — the grid/hero/trending cards
+  // above still link out to YouTube directly, this is just the site's
+  // internal link directory.
   $('footer-series').innerHTML = SERIES
-    .map((s) => `<a href="${playlistUrl(s.id)}" target="_blank" rel="noopener noreferrer">${s.flag} ${s.title}</a>`)
+    .map((s) => `<a href="${destinationUrl(s)}">${s.flag} ${s.title}</a>`)
     .join('');
 
   $('footer-regions').innerHTML = Object.entries(REGIONS)
