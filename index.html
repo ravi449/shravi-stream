@@ -469,6 +469,27 @@
       (function () {
         var plSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v2H3V6zm0 4h12v2H3v-2zm0 4h8v2H3v-2zm12 .5v5l4-2.5-4-2.5z"/></svg>';
         function esc(s){return String(s).replace(/"/g,'&quot;');}
+
+        /* Each feature below runs inside safe() so one failure can never cascade.
+           This page is deployed by copying files by hand, so index.html and
+           data.js can briefly be out of step — before this guard, a single
+           missing helper threw and silently killed every feature further down
+           the script (counters, menu, consent, and all the moving strips). */
+        function safe(label, fn){
+          try{ fn(); }
+          catch(e){ if(window.console&&console.warn) console.warn('[Shravi] '+label+' skipped:',e); }
+        }
+
+        /* Destination-page URLs normally come from data.js; fall back to a local
+           copy of the same slug rules if an older data.js is ever deployed. */
+        var slugifyLocal = (typeof slugify==='function') ? slugify : function(title){
+          return String(title).replace(/ø/gi,'o').normalize('NFKD')
+            .replace(new RegExp('[\\u0300-\\u036f]','g'),'')
+            .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+        };
+        var destUrl = (typeof destinationUrl==='function') ? destinationUrl : function(s){
+          return 'destinations/'+slugifyLocal(s.title)+'.html';
+        };
         function cardHTML(s){
           return '<a class="card" href="'+playlistUrl(s.id)+'" target="_blank" rel="noopener" aria-label="'+esc(seriesAlt(s))+'">'+
             '<div class="thumb"><img loading="lazy" src="'+thumbUrl(s,'mq')+'" alt="'+esc(seriesAlt(s))+'" /><span class="plbadge">'+plSvg+' Playlist</span></div>'+
@@ -594,28 +615,31 @@
         /* Footer nav — links to each series' own destination page (internal,
            crawlable), all 19 rather than just a slice; the grid/hero/trending
            cards above still link straight out to YouTube. */
-        document.getElementById('footerSeries').innerHTML=SERIES.map(function(s){return '<a href="'+destinationUrl(s)+'">'+s.flag+' '+s.title+'</a>';}).join('');
-        document.getElementById('footerRegions').innerHTML=Object.keys(REGIONS).map(function(r){return '<a href="#series" onclick="return true">'+REGIONS[r]+'</a>';}).join('');
-        document.getElementById('year').textContent=new Date().getFullYear();
+        safe('footer nav', function(){
+          document.getElementById('footerSeries').innerHTML=SERIES.map(function(s){return '<a href="'+destUrl(s)+'">'+s.flag+' '+s.title+'</a>';}).join('');
+          document.getElementById('footerRegions').innerHTML=Object.keys(REGIONS).map(function(r){return '<a href="#series" onclick="return true">'+REGIONS[r]+'</a>';}).join('');
+          document.getElementById('year').textContent=new Date().getFullYear();
+        });
 
         /* Structured data — series ItemList, added at runtime since it needs
            SERIES (from data.js) to build each destination page's URL. Google
            renders this fine; other crawlers get it via the static VideoObject
            block in <head> plus each destination page's own schema. */
-        (function injectSeriesStructuredData(){
+        safe('series structured data', function(){
           var itemList={'@context':'https://schema.org','@type':'ItemList','itemListElement':SERIES.map(function(s,i){
-            return {'@type':'ListItem','position':i+1,'url':SITE.siteUrl+'/'+destinationUrl(s),'name':s.title+' — '+s.sub};
+            return {'@type':'ListItem','position':i+1,'url':SITE.siteUrl+'/'+destUrl(s),'name':s.title+' — '+s.sub};
           })};
           var script=document.createElement('script');
           script.type='application/ld+json';
           script.textContent=JSON.stringify(itemList);
           document.head.appendChild(script);
-        })();
+        });
 
         /* Stats count-up — the figures are derived from the data (so they can
            never drift from the series list) and the markup already ships with
            the real numbers, so a dropped frame or a hidden tab can never leave
            a half-finished "0" on screen. The animation is decoration only. */
+        safe('stats counter', function(){
         var STAT_VALUES=(function(){
           var seen={}, countries=0;
           SERIES.forEach(function(s){ if(!seen[s.flag]){ seen[s.flag]=1; countries++; } });
@@ -647,11 +671,14 @@
         if('IntersectionObserver' in window){
           new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting)runCount();});},{threshold:.4}).observe(statsEl);
         } else runCount();
+        });
 
         /* Mobile menu */
-        var mm=document.getElementById('mobileMenu');
-        document.getElementById('burger').onclick=function(){mm.classList.toggle('open');};
-        mm.querySelectorAll('a').forEach(function(a){a.onclick=function(){mm.classList.remove('open');};});
+        safe('mobile menu', function(){
+          var mm=document.getElementById('mobileMenu');
+          document.getElementById('burger').onclick=function(){mm.classList.toggle('open');};
+          mm.querySelectorAll('a').forEach(function(a){a.onclick=function(){mm.classList.remove('open');};});
+        });
 
         /* Analytics (Google Analytics) — no-op until consent is granted */
         function loadAnalytics(){
@@ -685,23 +712,27 @@
 
         /* Cookie consent — GA and Disqus both set cookies, so neither loads
            until the visitor decides. Choice persists in localStorage. */
-        var cookie=document.getElementById('cookie');
-        var consent=null; try{ consent=localStorage.getItem('sla-cookie'); }catch(e){}
-        if(consent==='accepted'){ loadAnalytics(); loadComments(); }
-        else if(consent==='declined'){ var fb0=document.getElementById('commentsFallback'); if(fb0) fb0.hidden=false; }
-        else { cookie.classList.remove('hide'); }
-        function setCookie(v){try{localStorage.setItem('sla-cookie',v);}catch(e){}cookie.classList.add('hide');}
-        document.getElementById('cookieAccept').onclick=function(){setCookie('accepted'); loadAnalytics(); loadComments();};
-        document.getElementById('cookieDecline').onclick=function(){setCookie('declined'); var fb=document.getElementById('commentsFallback'); if(fb) fb.hidden=false;};
+        safe('cookie consent', function(){
+          var cookie=document.getElementById('cookie');
+          var consent=null; try{ consent=localStorage.getItem('sla-cookie'); }catch(e){}
+          if(consent==='accepted'){ loadAnalytics(); loadComments(); }
+          else if(consent==='declined'){ var fb0=document.getElementById('commentsFallback'); if(fb0) fb0.hidden=false; }
+          else { cookie.classList.remove('hide'); }
+          function setCookie(v){try{localStorage.setItem('sla-cookie',v);}catch(e){}cookie.classList.add('hide');}
+          document.getElementById('cookieAccept').onclick=function(){setCookie('accepted'); loadAnalytics(); loadComments();};
+          document.getElementById('cookieDecline').onclick=function(){setCookie('declined'); var fb=document.getElementById('commentsFallback'); if(fb) fb.hidden=false;};
+        });
 
         /* Sticky subscribe */
-        var sticky=document.getElementById('stickySub'), dismissed=false;
-        try{ dismissed=sessionStorage.getItem('sla-sticky')==='1'; }catch(e){}
-        window.addEventListener('scroll',function(){
-          if(dismissed)return;
-          sticky.classList.toggle('show', window.scrollY>700);
+        safe('sticky subscribe', function(){
+          var sticky=document.getElementById('stickySub'), dismissed=false;
+          try{ dismissed=sessionStorage.getItem('sla-sticky')==='1'; }catch(e){}
+          window.addEventListener('scroll',function(){
+            if(dismissed)return;
+            sticky.classList.toggle('show', window.scrollY>700);
+          });
+          document.getElementById('stickyClose').onclick=function(){dismissed=true;sticky.classList.remove('show');try{sessionStorage.setItem('sla-sticky','1');}catch(e){}};
         });
-        document.getElementById('stickyClose').onclick=function(){dismissed=true;sticky.classList.remove('show');try{sessionStorage.setItem('sla-sticky','1');}catch(e){}};
 
         /* JS-driven continuous scroll for the moving strips. Hover-to-pause is
            read live from :hover each frame rather than stored in a flag — a
@@ -729,10 +760,12 @@
           }
           requestAnimationFrame(frame);
         }
-        autoScroll(document.getElementById('tickerTrack'), 60);
-        autoScroll(document.getElementById('marqueeTrack'), 45);
-        autoScroll(document.getElementById('reelMove'), 32);
-        autoScroll(document.getElementById('heroMove'), 36);
+        safe('strip motion', function(){
+          autoScroll(document.getElementById('tickerTrack'), 60);
+          autoScroll(document.getElementById('marqueeTrack'), 45);
+          autoScroll(document.getElementById('reelMove'), 32);
+          autoScroll(document.getElementById('heroMove'), 36);
+        });
       })();
     </script>
   </body>
