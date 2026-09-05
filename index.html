@@ -393,9 +393,9 @@
       <!-- STATS -->
       <section class="block wrap" id="stats">
         <div class="stats">
-          <div class="stat"><span class="stat-num" data-count="19">0</span><span class="stat-lbl">Playlists</span></div>
-          <div class="stat"><span class="stat-num" data-count="10">0</span><span class="stat-lbl">Countries</span></div>
-          <div class="stat"><span class="stat-num" data-count="4">0</span><span class="stat-lbl">Regions</span></div>
+          <div class="stat"><span class="stat-num" data-count="19" data-stat="playlists">19</span><span class="stat-lbl">Playlists</span></div>
+          <div class="stat"><span class="stat-num" data-count="10" data-stat="countries">10</span><span class="stat-lbl">Countries</span></div>
+          <div class="stat"><span class="stat-num" data-count="4" data-stat="regions">4</span><span class="stat-lbl">Regions</span></div>
           <div class="stat"><span class="stat-num">∞</span><span class="stat-lbl">Wanderlust</span></div>
         </div>
       </section>
@@ -413,7 +413,7 @@
           <p class="sec-eyebrow">Guestbook</p>
           <h2>Where should Shravi go next?</h2>
           <p>Fresh off Greece 🇬🇷 — Athens, Santorini, Mykonos, or a hidden island next? Tell us where Shravi should wander next 👇</p>
-          <div id="disqusThread"></div>
+          <div id="disqus_thread"></div>
           <p class="mono" id="commentsFallback" hidden>Comments couldn't load — <a href="https://www.youtube.com/@shravilifeinabroad" target="_blank" rel="noopener">say hi on YouTube ↗</a></p>
           <a class="btn btn-dark" href="https://www.youtube.com/@shravilifeinabroad" target="_blank" rel="noopener">Say hi on YouTube ↗</a>
         </div>
@@ -506,10 +506,11 @@
         document.getElementById('featPlayCta').onclick=function(){embedInto(fp,'AYqxdQA5tF8',"Budapest, Hungary — Heroes' Square, City Park & Hop-On Hop-Off Bus Tour");};
 
         /* Hot spotlight rotator */
-        var hIdx=0, hTimer=null, hp=document.getElementById('hotPlayer');
+        var hIdx=0, hTimer=null, hotLocked=false, hp=document.getElementById('hotPlayer');
         var dots=document.getElementById('hotDots');
         dots.innerHTML=spot.map(function(_,i){return '<button class="dot'+(i===0?' active':'')+'" data-i="'+i+'" aria-label="Spotlight '+(i+1)+'"></button>';}).join('');
         function showHot(i){
+          hotLocked=false; /* moving to another spotlight clears the play lock */
           hIdx=(i+spot.length)%spot.length; var s=spot[hIdx];
           hp.innerHTML='<img id="hotThumb" src="'+thumbUrl(s,'hq')+'" alt="'+esc(seriesAlt(s))+'" /><span class="badge-new">'+(s.hot?'JUST DROPPED':'SPOTLIGHT')+'</span><button class="play-big" id="hotPlay" aria-label="Play series"></button>';
           document.getElementById('hotRegion').textContent=REGIONS[s.region]+' — '+s.sub;
@@ -517,17 +518,18 @@
           document.getElementById('hotMeta').textContent='Playlist · '+REGIONS[s.region];
           document.getElementById('hotDesc').textContent=s.desc;
           document.getElementById('hotWatch').href=playlistUrl(s.id);
-          document.getElementById('hotPlay').onclick=function(){embedInto(hp,(s.id.indexOf('PL')===0?'videoseries?list='+s.id:s.id), s.title);};
+          document.getElementById('hotPlay').onclick=hotEmbed;
           document.querySelectorAll('#hotDots .dot').forEach(function(d,di){d.classList.toggle('active',di===hIdx);});
         }
         function hotEmbed(){ var s=spot[hIdx];
           if(hp.querySelector('iframe'))return;
+          hotLocked=true; stopHot(); /* never rotate a video away mid-play */
           var f=document.createElement('iframe');
           f.src = s.id.indexOf('PL')===0 ? 'https://www.youtube.com/embed/videoseries?list='+s.id+'&autoplay=1' : 'https://www.youtube.com/embed/'+s.id+'?autoplay=1';
           f.title=s.title; f.allow='autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen=true; hp.innerHTML=''; hp.appendChild(f);
         }
         function nextHot(){showHot(hIdx+1);} function prevHot(){showHot(hIdx-1);}
-        function startHot(){stopHot();hTimer=setInterval(nextHot,5000);} function stopHot(){if(hTimer)clearInterval(hTimer);}
+        function startHot(){if(hotLocked)return;stopHot();hTimer=setInterval(nextHot,5000);} function stopHot(){if(hTimer)clearInterval(hTimer);}
         document.getElementById('hotNext').onclick=function(){nextHot();startHot();};
         document.getElementById('hotPrev').onclick=function(){prevHot();startHot();};
         document.getElementById('hotPlayCta').onclick=hotEmbed;
@@ -610,15 +612,36 @@
           document.head.appendChild(script);
         })();
 
-        /* Stats count-up */
+        /* Stats count-up — the figures are derived from the data (so they can
+           never drift from the series list) and the markup already ships with
+           the real numbers, so a dropped frame or a hidden tab can never leave
+           a half-finished "0" on screen. The animation is decoration only. */
+        var STAT_VALUES=(function(){
+          var seen={}, countries=0;
+          SERIES.forEach(function(s){ if(!seen[s.flag]){ seen[s.flag]=1; countries++; } });
+          return { playlists:SERIES.length, countries:countries, regions:Object.keys(REGIONS).length };
+        })();
+        var statEls=[].slice.call(document.querySelectorAll('.stat-num[data-count]'));
+        statEls.forEach(function(el){
+          var key=el.getAttribute('data-stat');
+          if(key && STAT_VALUES[key]!=null){ el.dataset.count=STAT_VALUES[key]; el.textContent=STAT_VALUES[key]; }
+        });
+        function finishCount(){ statEls.forEach(function(el){ el.textContent=+el.dataset.count; }); }
         var counted=false;
         function runCount(){
           if(counted)return; counted=true;
-          document.querySelectorAll('.stat-num[data-count]').forEach(function(el){
-            var target=+el.dataset.count, start=0, t0=performance.now(), dur=1100;
-            function step(now){var p=Math.min((now-t0)/dur,1);el.textContent=Math.round(target*p);if(p<1)requestAnimationFrame(step);}
-            requestAnimationFrame(step);
-          });
+          if(document.hidden){ finishCount(); return; }
+          var dur=1100, t0=performance.now(), done=false;
+          function finalize(){ if(done)return; done=true; finishCount(); }
+          function step(now){
+            var p=Math.min((now-t0)/dur,1);
+            statEls.forEach(function(el){ el.textContent=Math.round((+el.dataset.count)*p); });
+            if(p<1 && !done) requestAnimationFrame(step); else finalize();
+          }
+          statEls.forEach(function(el){ el.textContent='0'; });
+          requestAnimationFrame(step);
+          setTimeout(finalize, dur+500);
+          document.addEventListener('visibilitychange', function(){ if(!document.hidden) finalize(); });
         }
         var statsEl=document.getElementById('stats');
         if('IntersectionObserver' in window){
@@ -644,14 +667,20 @@
 
         /* Comments (Disqus) — same consent gate as analytics */
         function loadComments(){
-          var root=document.getElementById('disqusThread'), fallback=document.getElementById('commentsFallback');
+          var root=document.getElementById('disqus_thread'), fallback=document.getElementById('commentsFallback');
           var shortname=(SITE.disqusShortname||'').trim().replace(/^https?:\/\//,'').replace(/\/$/,'').replace(/\.disqus\.com$/,'');
           if(!shortname || shortname.indexOf('disqus.com')!==-1){ if(fallback) fallback.hidden=false; return; }
           window.disqus_config=function(){ this.page.url=SITE.siteUrl+'/'; this.page.identifier='shravi-home'; this.page.title=document.title; };
           var embed=document.createElement('script');
           embed.src='https://'+shortname+'.disqus.com/embed.js'; embed.async=true;
+          embed.setAttribute('data-timestamp', +new Date());
           embed.onerror=function(){ root.innerHTML=''; if(fallback) fallback.hidden=false; };
           document.body.appendChild(embed);
+          /* If Disqus is blocked or never paints, show the YouTube link rather
+             than leaving a silent empty gap where the comments should be. */
+          setTimeout(function(){
+            if(root && !root.children.length && fallback) fallback.hidden=false;
+          }, 8000);
         }
 
         /* Cookie consent — GA and Disqus both set cookies, so neither loads
@@ -674,13 +703,28 @@
         });
         document.getElementById('stickyClose').onclick=function(){dismissed=true;sticky.classList.remove('show');try{sessionStorage.setItem('sla-sticky','1');}catch(e){}};
 
-        /* JS-driven continuous scroll (guaranteed motion) for the moving strips */
+        /* JS-driven continuous scroll for the moving strips. Hover-to-pause is
+           read live from :hover each frame rather than stored in a flag — a
+           stored flag stays stuck "paused" forever whenever the pointer leaves
+           without firing mouseleave (switching apps, tabs, or windows), which
+           freezes the strip for the rest of the visit. */
         function autoScroll(el, speed){
-          if(!el) return; var x=0, last=null, paused=false;
-          if(el.parentElement){ el.parentElement.addEventListener('mouseenter',function(){paused=true;}); el.parentElement.addEventListener('mouseleave',function(){paused=false;}); }
+          if(!el) return; var x=0, last=null;
+          var host=el.parentElement;
+          function hovered(){
+            if(!host || !host.matches) return false;
+            try{ return host.matches(':hover'); }catch(e){ return false; }
+          }
           function frame(now){
-            if(last==null) last=now; var dt=(now-last)/1000; last=now;
-            if(!paused){ x -= speed*dt; var half=el.scrollWidth/2; if(half>0 && -x>=half) x+=half; el.style.transform='translateX('+x.toFixed(2)+'px)'; }
+            if(last==null) last=now;
+            var dt=(now-last)/1000; last=now;
+            if(dt>0.5) dt=0; /* ignore the gap after a hidden/throttled tab */
+            if(!hovered()){
+              x -= speed*dt;
+              var half=el.scrollWidth/2;
+              if(half>0 && -x>=half) x+=half;
+              el.style.transform='translateX('+x.toFixed(2)+'px)';
+            }
             requestAnimationFrame(frame);
           }
           requestAnimationFrame(frame);
