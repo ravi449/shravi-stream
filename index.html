@@ -90,13 +90,27 @@
       .mobile-menu a{padding:10px 0;font-size:15px;font-weight:500;border-bottom:1px solid var(--line);}
 
       /* Hero */
-      .hero{padding:44px 0 8px;text-align:center;}
-      .hero-eyebrow{color:var(--ink-2);font-size:13px;letter-spacing:.5px;margin:0 0 10px;text-transform:uppercase;}
-      .hero h1{font-size:48px;line-height:1.05;letter-spacing:-1.5px;margin:0 0 14px;font-weight:500;}
-      .hero h1 em{font-style:normal;color:var(--yt-red);}
-      .hero-desc{max-width:620px;margin:0 auto 22px;color:var(--ink-2);font-size:16px;line-height:1.55;}
+      /* Hero: full-width slow-moving photo slideshow behind the headline */
+      .hero{position:relative;overflow:hidden;min-height:78vh;display:flex;align-items:center;justify-content:center;text-align:center;background:#2A211C;color:#fff;}
+      .hero-bg{position:absolute;inset:0;}
+      .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease;}
+      .hero-slide.on{opacity:1;}
+      .hero-slide.on,.hero-slide.out{animation:kenburns 9s ease-out both;} /* .out keeps the zoom going while fading away */
+      .hero-slide:nth-child(even).on,.hero-slide:nth-child(even).out{animation-name:kenburns-alt;}
+      @keyframes kenburns{from{transform:scale(1.02);}to{transform:scale(1.14) translate(-1.5%,-1%);}}
+      @keyframes kenburns-alt{from{transform:scale(1.14) translate(1.5%,1%);}to{transform:scale(1.02);}}
+      .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,15,10,.30) 0%,rgba(25,15,10,.45) 45%,rgba(25,15,10,.78) 100%);}
+      .hero-inner{position:relative;z-index:1;padding:64px 24px 56px;max-width:860px;}
+      .hero-eyebrow{color:rgba(255,255,255,.85);font-size:13px;font-weight:600;letter-spacing:2px;margin:0 0 14px;text-transform:uppercase;}
+      .hero h1{font-size:68px;line-height:1.02;letter-spacing:-2px;margin:0 0 18px;font-weight:700;text-shadow:0 2px 24px rgba(0,0,0,.35);}
+      .hero h1 em{font-style:normal;color:#FF9166;}
+      .hero-desc{max-width:640px;margin:0 auto 28px;color:rgba(255,255,255,.92);font-size:18px;line-height:1.55;text-shadow:0 1px 12px rgba(0,0,0,.4);}
       .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
-      .hero-strip{overflow:hidden;margin:30px auto 0;max-width:960px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+      .hero-ctas .btn{height:48px;padding:0 24px;font-size:15px;border-radius:24px;}
+      .btn-glass{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+      .btn-glass:hover{background:rgba(255,255,255,.28);}
+      @media (prefers-reduced-motion:reduce){ .hero-slide.on{animation:none;} .hero-slide{transition:none;} }
+      .hero-strip{overflow:hidden;margin:28px auto 0;max-width:960px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
       .hero-move{display:inline-flex;gap:16px;will-change:transform;}
       .hero-move a{width:320px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;flex:0 0 auto;}
       .hero-move img{width:100%;height:100%;object-fit:cover;}
@@ -229,12 +243,17 @@
       @media (max-width:860px){
         .featured,.meet{grid-template-columns:1fr;}
         .meet{gap:32px;} .meet-photo{max-width:520px;}
-        .hero h1{font-size:36px;} .stats{grid-template-columns:repeat(2,1fr);row-gap:32px;}
+        .hero{min-height:72vh;} .hero h1{font-size:44px;letter-spacing:-1.2px;} .hero-desc{font-size:16px;} .stats{grid-template-columns:repeat(2,1fr);row-gap:32px;}
         .stat + .stat{border-left:0;}
         .stat-num{font-size:48px;}
       }
       @media (max-width:560px){
         .yt-search{display:none;} .grid{grid-template-columns:1fr;} .meet-facts{grid-template-columns:1fr;}
+        /* Header must fit a 360px phone: drop the logo's second line of text and the avatar */
+        .yt-header{padding:0 14px;gap:10px;} .yt-logo .word span{display:none;} .yt-actions .avatar{display:none;}
+        .hero h1{font-size:38px;} .hero-inner{padding:48px 20px 44px;}
+        .meet-photo{margin:0 8px;}
+        .footer-cols{grid-template-columns:1fr;} .footer nav a{overflow-wrap:anywhere;}
         .meet h2{font-size:32px;} .stat-num{font-size:40px;} .stats{padding:32px 12px;}
       }
     </style>
@@ -279,16 +298,27 @@
 
     <main>
       <!-- HERO -->
-      <section class="hero wrap">
-        <p class="hero-eyebrow">Travel · Life abroad · Entertainment</p>
-        <h1>The Place <em>to Wander</em></h1>
-        <p class="hero-desc">Full travel series from the Arctic Circle to the Aegean — filmed by Shreya &amp; Ravi, living abroad and taking you along.</p>
-        <div class="hero-ctas">
-          <a class="btn btn-red" href="#new-video"><span aria-hidden="true">▶</span> Watch the new video</a>
-          <a class="btn btn-ghost" href="#series">Explore all ↓</a>
+      <section class="hero">
+        <!-- Stills from our own videos; only the first loads up front, the rest load as the slideshow reaches them -->
+        <div class="hero-bg" id="heroBg" aria-hidden="true">
+          <div class="hero-slide on" style="background-image:url('hero/hero-1.jpg')"></div>
+          <div class="hero-slide" data-bg="hero/hero-2.jpg"></div>
+          <div class="hero-slide" data-bg="hero/hero-3.jpg"></div>
+          <div class="hero-slide" data-bg="hero/hero-4.jpg"></div>
+          <div class="hero-slide" data-bg="hero/hero-5.jpg"></div>
+          <div class="hero-slide" data-bg="hero/hero-6.jpg"></div>
         </div>
-        <div class="hero-strip" id="heroStrip"></div>
+        <div class="hero-inner">
+          <p class="hero-eyebrow">Indian family · Life abroad · Travel</p>
+          <h1>The Place <em>to Wander</em></h1>
+          <p class="hero-desc">An Indian family exploring the world, one country at a time — full travel series from the Arctic Circle to the Aegean, filmed by Shreya &amp; Ravi.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-red" href="#new-video"><span aria-hidden="true">▶</span> Watch the new video</a>
+            <a class="btn btn-glass" href="https://www.youtube.com/@shravilifeinabroad?sub_confirmation=1" target="_blank" rel="noopener">Subscribe — it's free ↗</a>
+          </div>
+        </div>
       </section>
+      <div class="wrap"><div class="hero-strip" id="heroStrip"></div></div>
 
       <!-- NEW VIDEO -->
       <section class="block wrap" id="new-video">
@@ -776,6 +806,25 @@
           }
           requestAnimationFrame(frame);
         }
+        /* Hero slideshow — crossfades every 6s; each photo is fetched just
+           before its turn so the page itself loads only the first one. */
+        safe('hero slideshow', function(){
+          var slides=[].slice.call(document.querySelectorAll('#heroBg .hero-slide'));
+          if(slides.length<2) return;
+          function load(el){ if(el.dataset.bg){ el.style.backgroundImage="url('"+el.dataset.bg+"')"; el.removeAttribute('data-bg'); } }
+          var i=0;
+          load(slides[1]);
+          setInterval(function(){
+            if(document.hidden) return;
+            var prev=slides[i];
+            prev.classList.add('out'); prev.classList.remove('on');
+            setTimeout(function(){ prev.classList.remove('out'); }, 1800);
+            i=(i+1)%slides.length;
+            slides[i].classList.add('on');
+            load(slides[(i+1)%slides.length]);
+          }, 6000);
+        });
+
         /* Fade sections in as they scroll into view. Anything already on
            screen at load is shown at once, and a hidden tab or a missing
            IntersectionObserver never leaves a section stuck invisible. */
