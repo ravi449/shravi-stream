@@ -782,6 +782,7 @@
         safe('scroll reveal', function(){
           if(!('IntersectionObserver' in window)) return;
           if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if(!window.innerHeight) return; /* no measurable viewport — just show everything */
           var els=[].slice.call(document.querySelectorAll('main > section.block'));
           var io=new IntersectionObserver(function(en){
             en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -790,9 +791,10 @@
             if(el.getBoundingClientRect().top < window.innerHeight) return;
             el.classList.add('reveal'); io.observe(el);
           });
-          /* Jumping via a menu link can skip past sections; show anything above the viewport. */
+          /* Backup for the observer: on any scroll, show every section that is
+             on screen or already scrolled past (menu-link jumps skip sections). */
           window.addEventListener('scroll', function(){
-            els.forEach(function(el){ if(el.classList.contains('reveal') && el.getBoundingClientRect().bottom < 0) el.classList.add('in'); });
+            els.forEach(function(el){ if(el.classList.contains('reveal') && el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in'); });
           }, {passive:true});
         });
 
