@@ -123,15 +123,16 @@
       .marquee-track span{padding:0 22px;font-weight:500;font-size:14px;color:var(--ink-2);}
 
       /* Meet */
-      .meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center;}
-      .meet-photo{border-radius:var(--radius);overflow:hidden;position:relative;}
+      .meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:center;}
+      .meet-photo{border-radius:24px;overflow:hidden;position:relative;transform:rotate(-2deg);box-shadow:0 24px 48px -16px rgba(120,60,20,.35);border:8px solid #fff;}
       .meet-photo img{width:100%;height:100%;object-fit:cover;}
       .meet-photo .lbl{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;}
-      .meet h2{font-size:26px;margin:0 0 12px;letter-spacing:-.4px;}
-      .meet p{color:var(--ink-2);font-size:15px;line-height:1.6;margin:0 0 16px;}
-      .meet-facts{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-      .meet-facts li{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:500;}
-      .meet-facts li.hl{background:#FAE6DC;color:var(--yt-red-dark);}
+      .meet .hi{font-size:18px;font-weight:600;color:var(--yt-red);margin:0 0 4px;}
+      .meet h2{font-size:40px;line-height:1.1;margin:0 0 14px;letter-spacing:-1px;font-weight:600;}
+      .meet p{color:var(--ink-2);font-size:16px;line-height:1.65;margin:0 0 20px;}
+      .meet-facts{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+      .meet-facts li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+      .meet-facts li.hl{grid-column:1/-1;background:#FAE6DC;border-color:#F5D3C2;color:var(--yt-red-dark);font-size:15px;}
       .meet-ctas{display:flex;gap:10px;flex-wrap:wrap;}
 
       /* Section header with arrows */
@@ -185,9 +186,10 @@
       .search input{border:0;background:none;outline:none;font-family:inherit;font-size:14px;width:180px;}
 
       /* Stats */
-      .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:var(--bg-soft);border-radius:16px;padding:28px 16px;text-align:center;}
-      .stat-num{display:block;font-size:40px;font-weight:600;color:var(--yt-red);line-height:1;}
-      .stat-lbl{display:block;margin-top:6px;color:var(--ink-2);font-size:12px;letter-spacing:1px;text-transform:uppercase;}
+      .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:linear-gradient(135deg,#2A211C,#3B2A20);border-radius:24px;padding:44px 16px;text-align:center;box-shadow:0 24px 48px -20px rgba(60,30,10,.45);}
+      .stat + .stat{border-left:1px solid rgba(255,255,255,.12);}
+      .stat-num{display:block;font-size:60px;font-weight:700;color:#FF9166;line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;}
+      .stat-lbl{display:block;margin-top:10px;color:rgba(255,255,255,.75);font-size:13px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;}
 
       /* Reel */
       .reel-strip{display:flex;gap:12px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
@@ -217,13 +219,23 @@
       .sticky-sub p{margin:0;font-size:13px;font-weight:500;}
       .sticky-sub .close{background:none;border:0;cursor:pointer;font-size:16px;color:var(--ink-2);padding:4px 8px;}
 
+      /* Fade-in on scroll — the class is only added by JS, so without JS
+         (or with reduced motion) every section simply shows as normal. */
+      .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+      .reveal.in{opacity:1;transform:none;}
+      @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
       @media (max-width:1000px){ .hdr-nav{display:none;} .burger{display:flex;} }
       @media (max-width:860px){
         .featured,.meet{grid-template-columns:1fr;}
-        .hero h1{font-size:36px;} .stats{grid-template-columns:repeat(2,1fr);}
+        .meet{gap:32px;} .meet-photo{max-width:520px;}
+        .hero h1{font-size:36px;} .stats{grid-template-columns:repeat(2,1fr);row-gap:32px;}
+        .stat + .stat{border-left:0;}
+        .stat-num{font-size:48px;}
       }
       @media (max-width:560px){
         .yt-search{display:none;} .grid{grid-template-columns:1fr;} .meet-facts{grid-template-columns:1fr;}
+        .meet h2{font-size:32px;} .stat-num{font-size:40px;} .stats{padding:32px 12px;}
       }
     </style>
   </head>
@@ -312,10 +324,12 @@
         </div>
         <div>
           <p class="sec-eyebrow">Meet your hosts</p>
+          <p class="hi">Hi there 👋</p>
           <h2>We're Shreya &amp; Ravi</h2>
           <p>Hi! I'm Shreya — the face, the voice, and the chief snack-finder of this channel. Ravi is my co-traveler, usually somewhere behind the camera. Together we packed our bags, moved abroad, and started filming everything — northern lights hunts, street food fails, train rides, and the honest, unglamorous bits of building a life in a new country. No scripts, no filters. Come along.</p>
           <ul class="meet-facts">
             <li class="hl">✨ Shreya + Ravi = Shravi</li>
+            <li>👨‍👩‍👧 Indian family in Europe</li>
             <li>🏠 Living in Germany</li>
             <li>🌍 10 countries filmed</li>
             <li>🎬 19 full series &amp; counting</li>
@@ -393,9 +407,9 @@
       <!-- STATS -->
       <section class="block wrap" id="stats">
         <div class="stats">
-          <div class="stat"><span class="stat-num" data-count="19" data-stat="playlists">19</span><span class="stat-lbl">Playlists</span></div>
+          <div class="stat"><span class="stat-num" data-count="15.9" data-dec="1" data-suffix="K">15.9K</span><span class="stat-lbl">Subscribers</span></div>
           <div class="stat"><span class="stat-num" data-count="10" data-stat="countries">10</span><span class="stat-lbl">Countries</span></div>
-          <div class="stat"><span class="stat-num" data-count="4" data-stat="regions">4</span><span class="stat-lbl">Regions</span></div>
+          <div class="stat"><span class="stat-num" data-count="19" data-stat="playlists">19</span><span class="stat-lbl">Playlists</span></div>
           <div class="stat"><span class="stat-num">∞</span><span class="stat-lbl">Wanderlust</span></div>
         </div>
       </section>
@@ -650,19 +664,21 @@
           var key=el.getAttribute('data-stat');
           if(key && STAT_VALUES[key]!=null){ el.dataset.count=STAT_VALUES[key]; el.textContent=STAT_VALUES[key]; }
         });
-        function finishCount(){ statEls.forEach(function(el){ el.textContent=+el.dataset.count; }); }
+        function fmt(el, v){ return v.toFixed(+(el.dataset.dec||0))+(el.dataset.suffix||''); }
+        function finishCount(){ statEls.forEach(function(el){ el.textContent=fmt(el, +el.dataset.count); }); }
         var counted=false;
         function runCount(){
           if(counted)return; counted=true;
           if(document.hidden){ finishCount(); return; }
-          var dur=1100, t0=performance.now(), done=false;
+          var dur=1600, t0=performance.now(), done=false;
           function finalize(){ if(done)return; done=true; finishCount(); }
           function step(now){
             var p=Math.min((now-t0)/dur,1);
-            statEls.forEach(function(el){ el.textContent=Math.round((+el.dataset.count)*p); });
+            var e=1-Math.pow(1-p,3); /* ease-out: fast start, gentle landing */
+            statEls.forEach(function(el){ var d=Math.pow(10,+(el.dataset.dec||0)); el.textContent=fmt(el, Math.round((+el.dataset.count)*e*d)/d); });
             if(p<1 && !done) requestAnimationFrame(step); else finalize();
           }
-          statEls.forEach(function(el){ el.textContent='0'; });
+          statEls.forEach(function(el){ el.textContent=fmt(el, 0); });
           requestAnimationFrame(step);
           setTimeout(finalize, dur+500);
           document.addEventListener('visibilitychange', function(){ if(!document.hidden) finalize(); });
@@ -760,6 +776,26 @@
           }
           requestAnimationFrame(frame);
         }
+        /* Fade sections in as they scroll into view. Anything already on
+           screen at load is shown at once, and a hidden tab or a missing
+           IntersectionObserver never leaves a section stuck invisible. */
+        safe('scroll reveal', function(){
+          if(!('IntersectionObserver' in window)) return;
+          if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var els=[].slice.call(document.querySelectorAll('main > section.block'));
+          var io=new IntersectionObserver(function(en){
+            en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+          },{threshold:0, rootMargin:'0px 0px -60px 0px'});
+          els.forEach(function(el){
+            if(el.getBoundingClientRect().top < window.innerHeight) return;
+            el.classList.add('reveal'); io.observe(el);
+          });
+          /* Jumping via a menu link can skip past sections; show anything above the viewport. */
+          window.addEventListener('scroll', function(){
+            els.forEach(function(el){ if(el.classList.contains('reveal') && el.getBoundingClientRect().bottom < 0) el.classList.add('in'); });
+          }, {passive:true});
+        });
+
         safe('strip motion', function(){
           autoScroll(document.getElementById('tickerTrack'), 60);
           autoScroll(document.getElementById('marqueeTrack'), 45);
