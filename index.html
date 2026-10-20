@@ -291,51 +291,13 @@
         .footer-cols{grid-template-columns:1fr;} .footer nav a{overflow-wrap:anywhere;}
         .meet h2{font-size:32px;} .stat-num{font-size:40px;} .stats{padding:32px 12px;}
       }
-
-      /* ===== Simplified layout ===== */
-      /* Numbers card overlapping the hero */
-      .proof{position:relative;z-index:2;margin-top:-64px;}
-      .proof .stats{padding:26px 16px;}
-      .proof .stat-num{font-size:46px;}
-      .hero-inner{padding-bottom:96px;}
-      /* Our Story as a sideways row */
-      .story .tl{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0 0;padding:6px 2px 18px;scrollbar-width:none;}
-      .story .tl::-webkit-scrollbar{display:none;}
-      .story .tl::before,.story .tl-dot{display:none;}
-      .story .tl .tl-item,.story .tl .tl-item:nth-child(even){flex:0 0 300px;width:300px !important;margin:0 !important;padding:0 !important;scroll-snap-align:start;}
-      .story .tl-card{height:100%;}
-      .story .tl-card img,.story .tl-flags{aspect-ratio:16/9 !important;}
-      .story .tl-flags{font-size:48px;}
-      .story .tl-body h3{font-size:18px;}
-      .story .tl-body p{font-size:14px;}
-      /* Destinations show-more */
-      .more-wrap{text-align:center;margin-top:24px;}
-      .more-wrap [hidden]{display:none;}
-      /* Closing section: subscribe + guestbook side by side */
-      .connect{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;}
-      .connect .panel{text-align:left;padding:36px 32px;}
-      .connect .panel p{margin-left:0;}
-      .panel-sub{background:linear-gradient(135deg,var(--dark),var(--dark-2));border:0;color:#fff;}
-      .panel-sub h2{color:#fff;} .panel-sub p{color:rgba(255,255,255,.8);} .panel-sub .sec-eyebrow{color:var(--accent-bright);}
-      .panel-sub .handle{color:rgba(255,255,255,.65);}
-      @media (max-width:860px){
-        .connect{grid-template-columns:1fr;}
-        .proof{margin-top:-48px;} .proof .stat-num{font-size:36px;}
-      }
-      @media (max-width:560px){
-        .story .tl .tl-item,.story .tl .tl-item:nth-child(even){flex-basis:82%;width:82% !important;}
-        .proof .stat-num{font-size:32px;} .proof .stats{padding:22px 10px;}
-        .connect .panel{padding:28px 20px;}
-        /* Destinations + footer list: two columns on phones */
-        .grid{grid-template-columns:1fr 1fr;gap:18px 12px;}
-        .card-body{padding-top:8px;} .card-body .cav,.card-body .card-sub{display:none;}
-        .card-title{font-size:13.5px;}
-        #footerSeries{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
-      }
     </style>
   </head>
 
   <body id="top">
+    <!-- TICKER -->
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+
     <!-- HEADER -->
     <header class="yt-header">
       <a class="yt-logo" href="#top" aria-label="Shravi Life in Abroad home">
@@ -344,11 +306,13 @@
       </a>
       <nav class="hdr-nav" aria-label="Main">
         <a href="#new-video">New Video</a>
-        <a href="#meet">Meet Us</a>
+        <a href="#meet">Meet Shravi</a>
         <a href="#story">Our Story</a>
-        <a href="#series">Destinations</a>
+        <a href="#hot">Hot</a>
         <a href="#shorts">Shorts</a>
-        <a href="#guestbook">Say Hi</a>
+        <a href="#series">Series</a>
+        <a href="#stats">Numbers</a>
+        <a href="#guestbook">Guestbook</a>
       </nav>
       <div class="yt-search">
         <form id="searchForm" role="search">
@@ -363,8 +327,8 @@
       </div>
     </header>
     <div class="mobile-menu" id="mobileMenu">
-      <a href="#new-video">New Video</a><a href="#meet">Meet Us</a><a href="#story">Our Story</a>
-      <a href="#series">Destinations</a><a href="#shorts">Shorts</a><a href="#guestbook">Say Hi</a>
+      <a href="#new-video">New Video</a><a href="#meet">Meet Shravi</a><a href="#story">Our Story</a><a href="#hot">Hot</a>
+      <a href="#shorts">Shorts</a><a href="#series">Series</a><a href="#stats">Numbers</a><a href="#guestbook">Guestbook</a>
       <a href="https://www.youtube.com/@shravilifeinabroad?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube ↗</a>
     </div>
 
@@ -390,15 +354,7 @@
           </div>
         </div>
       </section>
-      <!-- NUMBERS -->
-      <div class="wrap proof" id="stats">
-        <div class="stats">
-          <div class="stat"><span class="stat-num" data-count="15.7" data-dec="1" data-suffix="K">15.7K</span><span class="stat-lbl">Subscribers</span></div>
-          <div class="stat"><span class="stat-num" data-count="10" data-stat="countries">10</span><span class="stat-lbl">Countries</span></div>
-          <div class="stat"><span class="stat-num" data-count="19" data-stat="playlists">19</span><span class="stat-lbl">Playlists</span></div>
-          <div class="stat"><span class="stat-num">∞</span><span class="stat-lbl">Wanderlust</span></div>
-        </div>
-      </div>
+      <div class="wrap"><div class="hero-strip" id="heroStrip"></div></div>
 
       <!-- NEW VIDEO -->
       <section class="block wrap" id="new-video">
@@ -422,6 +378,9 @@
           </div>
         </div>
       </section>
+
+      <!-- MARQUEE -->
+      <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
 
       <!-- MEET SHRAVI -->
       <section class="block wrap meet" id="meet">
@@ -450,10 +409,8 @@
 
       <!-- OUR STORY -->
       <section class="block wrap story" id="story">
-        <div class="row-head">
-          <div><p class="sec-eyebrow">Our story</p><h2 class="sec-title">From Japan to Germany, one adventure at a time</h2></div>
-          <div class="arrows"><button class="arrow" id="storyPrev" aria-label="Earlier">←</button><button class="arrow" id="storyNext" aria-label="Later">→</button></div>
-        </div>
+        <p class="sec-eyebrow">Our story</p>
+        <h2 class="sec-title">From Japan to Germany, one adventure at a time</h2>
         <ol class="tl">
           <li class="tl-item"><span class="tl-dot" aria-hidden="true"></span><div class="tl-card">
             <img src="story/japan-2020.jpg" alt="Shreya and Ravi in Japan, December 2020" loading="lazy" />
@@ -498,6 +455,42 @@
         </ol>
       </section>
 
+      <!-- HOT SPOTLIGHT -->
+      <section class="block wrap hot" id="hot">
+        <div class="row-head">
+          <div><p class="sec-eyebrow">Spotlight — auto-rotates</p><h2 class="sec-title">Hot 🔥</h2></div>
+          <div class="arrows"><button class="arrow" id="hotPrev" aria-label="Previous">←</button><button class="arrow" id="hotNext" aria-label="Next">→</button></div>
+        </div>
+        <div class="featured">
+          <div class="player" id="hotPlayer">
+            <img id="hotThumb" src="" alt="" />
+            <span class="badge-new" id="hotBadge">JUST DROPPED</span>
+            <button class="play-big" id="hotPlay" aria-label="Play series"></button>
+          </div>
+          <div class="fmeta">
+            <p class="sec-eyebrow" id="hotRegion"></p>
+            <h3 id="hotTitle"></h3>
+            <div class="fchannel"><img src="shravi.jpg" alt="" /><div><b>Shravi Life in Abroad</b><span id="hotMeta"></span></div></div>
+            <p class="desc" id="hotDesc"></p>
+            <div class="fctas">
+              <button class="btn btn-red" id="hotPlayCta"><span aria-hidden="true">▶</span> Play</button>
+              <a class="btn btn-ghost" id="hotWatch" href="#" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+              <button class="btn btn-ghost" id="hotShuffle">Surprise me ⤭</button>
+            </div>
+          </div>
+        </div>
+        <div class="dots" id="hotDots"></div>
+      </section>
+
+      <!-- START HERE -->
+      <section class="block wrap" id="start">
+        <div class="row-head">
+          <div><p class="sec-eyebrow">Great places to begin</p><h2 class="sec-title">Start here</h2></div>
+          <div class="arrows"><button class="arrow" id="trendPrev" aria-label="Scroll back">←</button><button class="arrow" id="trendNext" aria-label="Scroll forward">→</button></div>
+        </div>
+        <div class="track" id="trendTrack"></div>
+      </section>
+
       <!-- SHORTS -->
       <section class="block wrap" id="shorts">
         <div class="row-head">
@@ -509,8 +502,8 @@
 
       <!-- SERIES GRID -->
       <section class="block wrap" id="series">
-        <p class="sec-eyebrow">Watch by destination</p>
-        <h2 class="sec-title">Pick a country, start a series</h2>
+        <p class="sec-eyebrow">Every destination</p>
+        <h2 class="sec-title">Where journeys shine</h2>
         <div class="toolbar">
           <div class="chips" id="chips" role="tablist" aria-label="Filter by region">
             <button class="chip active" data-region="all">All</button>
@@ -523,25 +516,45 @@
         </div>
         <div class="grid" id="grid" aria-live="polite"></div>
         <p class="card-sub" id="gridEmpty" hidden style="text-align:center;padding:24px">No series match — try another filter.</p>
-        <div class="more-wrap"><button class="btn btn-ghost" id="gridMore">Show all destinations ↓</button></div>
       </section>
 
-      <!-- SUBSCRIBE + GUESTBOOK -->
-      <section class="block wrap connect" id="guestbook">
-        <div class="panel panel-sub">
-          <p class="sec-eyebrow">Free forever — no catch</p>
-          <h2>Never miss an adventure</h2>
-          <p>New travel vlogs every week — Europe with a little one, our Japan years, and real life abroad in Germany.</p>
-          <a class="btn btn-red" href="https://www.youtube.com/@shravilifeinabroad?sub_confirmation=1" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Subscribe on YouTube ↗</a>
-          <p class="handle">@shravilifeinabroad · 15.7K subscribers</p>
+      <!-- STATS -->
+      <section class="block wrap" id="stats">
+        <div class="stats">
+          <div class="stat"><span class="stat-num" data-count="15.7" data-dec="1" data-suffix="K">15.7K</span><span class="stat-lbl">Subscribers</span></div>
+          <div class="stat"><span class="stat-num" data-count="10" data-stat="countries">10</span><span class="stat-lbl">Countries</span></div>
+          <div class="stat"><span class="stat-num" data-count="19" data-stat="playlists">19</span><span class="stat-lbl">Playlists</span></div>
+          <div class="stat"><span class="stat-num">∞</span><span class="stat-lbl">Wanderlust</span></div>
         </div>
+      </section>
+
+      <!-- FIVE YEARS REEL -->
+      <section class="block wrap" id="reel">
+        <p class="sec-eyebrow">The story so far</p>
+        <h2 class="sec-title" style="margin-bottom:18px">Five years in 60 seconds</h2>
+        <div class="reel-strip"><div class="reel-move" id="reelMove"></div></div>
+      </section>
+
+      <!-- GUESTBOOK -->
+      <section class="block wrap" id="guestbook">
         <div class="panel">
-          <p class="sec-eyebrow">Say hi</p>
-          <h2>Where should we go next?</h2>
-          <p>Fresh off Budapest 🇭🇺 — tell us where Shravi should wander next 👇</p>
+          <p class="sec-eyebrow">Guestbook</p>
+          <h2>Where should Shravi go next?</h2>
+          <p>Fresh off Greece 🇬🇷 — Athens, Santorini, Mykonos, or a hidden island next? Tell us where Shravi should wander next 👇</p>
           <div id="disqus_thread"></div>
           <p class="mono" id="commentsFallback" hidden>Comments couldn't load — <a href="https://www.youtube.com/@shravilifeinabroad" target="_blank" rel="noopener">say hi on YouTube ↗</a></p>
           <a class="btn btn-dark" href="https://www.youtube.com/@shravilifeinabroad" target="_blank" rel="noopener">Say hi on YouTube ↗</a>
+        </div>
+      </section>
+
+      <!-- SUBSCRIBE -->
+      <section class="block wrap" id="subscribe">
+        <div class="panel">
+          <p class="sec-eyebrow">Free forever — no catch</p>
+          <h2>Never miss an adventure</h2>
+          <p>New travel vlogs every week from Greece, Portugal, Norway, Japan, India and life abroad in Germany.</p>
+          <a class="btn btn-red" href="https://www.youtube.com/@shravilifeinabroad?sub_confirmation=1" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Subscribe on YouTube ↗</a>
+          <p class="handle">@shravilifeinabroad</p>
         </div>
       </section>
     </main>
@@ -570,6 +583,13 @@
         <button class="btn btn-red btn-sm" id="cookieAccept">Accept</button>
         <button class="btn btn-ghost btn-sm" id="cookieDecline" style="background:#333;color:#fff">Decline</button>
       </div>
+    </div>
+
+    <!-- STICKY SUBSCRIBE -->
+    <div class="sticky-sub" id="stickySub">
+      <p>Enjoying the previews?</p>
+      <a class="btn btn-red btn-sm" href="https://www.youtube.com/@shravilifeinabroad?sub_confirmation=1" target="_blank" rel="noopener">Subscribe ↗</a>
+      <button class="close" id="stickyClose" aria-label="Dismiss">✕</button>
     </div>
 
     <script src="data.js"></script>
@@ -608,6 +628,21 @@
             '</div></div></a>';
         }
 
+        /* Ticker + marquee */
+        var news = ["NEW VIDEO: BUDAPEST DAY TO NIGHT 🇭🇺",'CHAIN BRIDGE, BUDA CASTLE & FISHERMAN\'S BASTION — EP 10','19 PLAYLISTS','10 COUNTRIES','4 REGIONS','100% FREE TO WATCH','NEW UPLOADS WEEKLY'];
+        var tickHtml = news.concat(news).map(function(n){return '<span>'+n+' ·</span>';}).join('');
+        document.getElementById('tickerTrack').innerHTML = tickHtml;
+        var countries = SERIES.map(function(s){return s.flag+' '+s.title;});
+        var mHtml = countries.concat(countries).map(function(c){return '<span>'+c+'</span>';}).join('');
+        document.getElementById('marqueeTrack').innerHTML = mHtml;
+
+        /* Hero strip: auto-scrolling spotlight thumbnails */
+        var spot = SERIES.filter(function(s){return s.spotlight;});
+        var heroThumbs = spot.concat(spot).map(function(s){
+          return '<a href="'+playlistUrl(s.id)+'" target="_blank" rel="noopener" aria-label="'+esc(seriesAlt(s))+'"><img src="'+thumbUrl(s,'hq')+'" alt="'+esc(seriesAlt(s))+'" /></a>';
+        }).join('');
+        document.getElementById('heroStrip').innerHTML = '<div class="hero-move" id="heroMove">'+heroThumbs+'</div>';
+
         /* Featured new video */
         function embedInto(el, id, title){
           if (el.querySelector('iframe')) return;
@@ -618,6 +653,45 @@
         var fp=document.getElementById('featPlayer');
         document.getElementById('featPlay').onclick=function(){embedInto(fp,'FWb0lBEfi60',"Budapest Day to Night — Chain Bridge, Buda Castle & Fisherman's Bastion");};
         document.getElementById('featPlayCta').onclick=function(){embedInto(fp,'FWb0lBEfi60',"Budapest Day to Night — Chain Bridge, Buda Castle & Fisherman's Bastion");};
+
+        /* Hot spotlight rotator */
+        var hIdx=0, hTimer=null, hotLocked=false, hp=document.getElementById('hotPlayer');
+        var dots=document.getElementById('hotDots');
+        dots.innerHTML=spot.map(function(_,i){return '<button class="dot'+(i===0?' active':'')+'" data-i="'+i+'" aria-label="Spotlight '+(i+1)+'"></button>';}).join('');
+        function showHot(i){
+          hotLocked=false; /* moving to another spotlight clears the play lock */
+          hIdx=(i+spot.length)%spot.length; var s=spot[hIdx];
+          hp.innerHTML='<img id="hotThumb" src="'+thumbUrl(s,'hq')+'" alt="'+esc(seriesAlt(s))+'" /><span class="badge-new">'+(s.hot?'JUST DROPPED':'SPOTLIGHT')+'</span><button class="play-big" id="hotPlay" aria-label="Play series"></button>';
+          document.getElementById('hotRegion').textContent=REGIONS[s.region]+' — '+s.sub;
+          document.getElementById('hotTitle').textContent=s.flag+' '+s.title;
+          document.getElementById('hotMeta').textContent='Playlist · '+REGIONS[s.region];
+          document.getElementById('hotDesc').textContent=s.desc;
+          document.getElementById('hotWatch').href=playlistUrl(s.id);
+          document.getElementById('hotPlay').onclick=hotEmbed;
+          document.querySelectorAll('#hotDots .dot').forEach(function(d,di){d.classList.toggle('active',di===hIdx);});
+        }
+        function hotEmbed(){ var s=spot[hIdx];
+          if(hp.querySelector('iframe'))return;
+          hotLocked=true; stopHot(); /* never rotate a video away mid-play */
+          var f=document.createElement('iframe');
+          f.src = s.id.indexOf('PL')===0 ? 'https://www.youtube.com/embed/videoseries?list='+s.id+'&autoplay=1' : 'https://www.youtube.com/embed/'+s.id+'?autoplay=1';
+          f.title=s.title; f.allow='autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen=true; hp.innerHTML=''; hp.appendChild(f);
+        }
+        function nextHot(){showHot(hIdx+1);} function prevHot(){showHot(hIdx-1);}
+        function startHot(){if(hotLocked)return;stopHot();hTimer=setInterval(nextHot,5000);} function stopHot(){if(hTimer)clearInterval(hTimer);}
+        document.getElementById('hotNext').onclick=function(){nextHot();startHot();};
+        document.getElementById('hotPrev').onclick=function(){prevHot();startHot();};
+        document.getElementById('hotPlayCta').onclick=hotEmbed;
+        document.getElementById('hotShuffle').onclick=function(){showHot(Math.floor(Math.random()*spot.length));startHot();};
+        dots.onclick=function(e){var b=e.target.closest('.dot');if(!b)return;showHot(+b.dataset.i);startHot();};
+        hp.onmouseenter=stopHot; hp.onmouseleave=startHot;
+        showHot(0); startHot();
+
+        /* Start Here / trending */
+        var track=document.getElementById('trendTrack');
+        track.innerHTML=spot.map(cardHTML).join('');
+        document.getElementById('trendNext').onclick=function(){track.scrollBy({left:340,behavior:'smooth'});};
+        document.getElementById('trendPrev').onclick=function(){track.scrollBy({left:-340,behavior:'smooth'});};
 
         /* Shorts row */
         var SHORTS = [
@@ -645,7 +719,7 @@
 
         /* Series grid + filters */
         var grid=document.getElementById('grid'), empty=document.getElementById('gridEmpty');
-        var region='all', query='', showAll=false, more=document.getElementById('gridMore');
+        var region='all', query='';
         function apply(){
           var list=SERIES.filter(function(s){
             var okR=region==='all'||s.region===region;
@@ -653,23 +727,18 @@
             var okQ=!q||(s.title+' '+s.sub+' '+s.desc).toLowerCase().indexOf(q)!==-1;
             return okR&&okQ;
           });
-          var limited=!showAll && region==='all' && !query.trim();
-          grid.innerHTML=(limited?list.slice(0,8):list).map(cardHTML).join(''); empty.hidden=list.length>0;
-          more.hidden=!(limited && list.length>8);
+          grid.innerHTML=list.map(cardHTML).join(''); empty.hidden=list.length>0;
         }
         document.getElementById('chips').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});b.classList.add('active');region=b.dataset.region;apply();};
         function onSearch(v){query=v;apply();}
         document.getElementById('searchGrid').addEventListener('input',function(e){onSearch(e.target.value);});
         document.getElementById('searchForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('searchGrid').value=document.getElementById('searchTop').value;onSearch(document.getElementById('searchTop').value);document.getElementById('series').scrollIntoView();});
-        more.onclick=function(){showAll=true;apply();};
         apply();
 
-        /* Story row arrows */
-        safe('story arrows', function(){
-          var tl=document.querySelector('#story .tl');
-          document.getElementById('storyNext').onclick=function(){tl.scrollBy({left:tl.clientWidth*0.8,behavior:'smooth'});};
-          document.getElementById('storyPrev').onclick=function(){tl.scrollBy({left:-tl.clientWidth*0.8,behavior:'smooth'});};
-        });
+        /* Reel filmstrip */
+        var reelMove=document.getElementById('reelMove');
+        var reelImgs=SERIES.concat(SERIES).map(function(s){return '<img loading="lazy" src="'+thumbUrl(s,'hq')+'" alt="'+esc(seriesAlt(s))+'" />';}).join('');
+        reelMove.innerHTML=reelImgs;
 
         /* Footer nav — links to each series' own destination page (internal,
            crawlable), all 19 rather than just a slice; the grid/hero/trending
@@ -784,6 +853,43 @@
           document.getElementById('cookieDecline').onclick=function(){setCookie('declined'); var fb=document.getElementById('commentsFallback'); if(fb) fb.hidden=false;};
         });
 
+        /* Sticky subscribe */
+        safe('sticky subscribe', function(){
+          var sticky=document.getElementById('stickySub'), dismissed=false;
+          try{ dismissed=sessionStorage.getItem('sla-sticky')==='1'; }catch(e){}
+          window.addEventListener('scroll',function(){
+            if(dismissed)return;
+            sticky.classList.toggle('show', window.scrollY>700);
+          });
+          document.getElementById('stickyClose').onclick=function(){dismissed=true;sticky.classList.remove('show');try{sessionStorage.setItem('sla-sticky','1');}catch(e){}};
+        });
+
+        /* JS-driven continuous scroll for the moving strips. Hover-to-pause is
+           read live from :hover each frame rather than stored in a flag — a
+           stored flag stays stuck "paused" forever whenever the pointer leaves
+           without firing mouseleave (switching apps, tabs, or windows), which
+           freezes the strip for the rest of the visit. */
+        function autoScroll(el, speed){
+          if(!el) return; var x=0, last=null;
+          var host=el.parentElement;
+          function hovered(){
+            if(!host || !host.matches) return false;
+            try{ return host.matches(':hover'); }catch(e){ return false; }
+          }
+          function frame(now){
+            if(last==null) last=now;
+            var dt=(now-last)/1000; last=now;
+            if(dt>0.5) dt=0; /* ignore the gap after a hidden/throttled tab */
+            if(!hovered()){
+              x -= speed*dt;
+              var half=el.scrollWidth/2;
+              if(half>0 && -x>=half) x+=half;
+              el.style.transform='translateX('+x.toFixed(2)+'px)';
+            }
+            requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        }
         /* Hero slideshow — crossfades every 6s; each photo is fetched just
            before its turn so the page itself loads only the first one. */
         safe('hero slideshow', function(){
@@ -810,7 +916,7 @@
           if(!('IntersectionObserver' in window)) return;
           if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           if(!window.innerHeight) return; /* no measurable viewport — just show everything */
-          var els=[].slice.call(document.querySelectorAll('main > section.block'));
+          var els=[].slice.call(document.querySelectorAll('main > section.block:not(#story), .tl-item'));
           var io=new IntersectionObserver(function(en){
             en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
           },{threshold:0, rootMargin:'0px 0px -60px 0px'});
@@ -825,6 +931,12 @@
           }, {passive:true});
         });
 
+        safe('strip motion', function(){
+          autoScroll(document.getElementById('tickerTrack'), 60);
+          autoScroll(document.getElementById('marqueeTrack'), 45);
+          autoScroll(document.getElementById('reelMove'), 32);
+          autoScroll(document.getElementById('heroMove'), 36);
+        });
       })();
     </script>
   </body>
