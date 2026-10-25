@@ -36,14 +36,17 @@
 
     <style>
       :root{
-        /* Navy & Sunset theme */
-        --yt-red:#D9692A; --yt-red-dark:#BA571E;
-        --bg:#FBF7F0; --bg-soft:#F3EBDD; --chip:#EFE6D6; --chip-hover:#E5D9C4;
-        --ink:#1D2B3A; --ink-2:#5B6573; --line:#E6DCCB; --radius:12px;
+        /* Sunset Festival theme */
+        --yt-red:#E0457B; --yt-red-dark:#C2325F;
+        --bg:#FFF8F1; --bg-soft:#FFEBDD; --chip:#FCE3D6; --chip-hover:#F8D2C0;
+        --ink:#2A1640; --ink-2:#6B5878; --line:#F3DCCF; --radius:12px;
         /* theme extras: bright accent on dark, dark bands, soft accent tints, overlay + shadow tints */
-        --accent-bright:#F6A04D; --dark:#1D2B3A; --dark-2:#2C3E52;
-        --accent-soft:#FCE9D6; --accent-soft-2:#F7D3AE;
-        --overlay-rgb:18,28,40; --shadow-rgb:20,35,55;
+        --accent-bright:#FFC94D; --dark:#2A1640; --dark-2:#4A2370;
+        --accent-soft:#FDE1EA; --accent-soft-2:#F9C3D4;
+        --overlay-rgb:42,22,64; --shadow-rgb:120,40,90;
+        /* four festival colours: every gradient and the per-region colours use these */
+        --c1:#E0457B; --c2:#FF8A3D; --c3:#FFC94D; --c4:#7B4DFF;
+        --grad:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));
       }
       *{box-sizing:border-box;}
       html{scroll-behavior:smooth;}
@@ -291,10 +294,85 @@
         .footer-cols{grid-template-columns:1fr;} .footer nav a{overflow-wrap:anywhere;}
         .meet h2{font-size:32px;} .stat-num{font-size:40px;} .stats{padding:32px 12px;}
       }
+
+      /* ===== Colour + motion layer ===== */
+      /* 1. Scroll progress bar */
+      #scrollBar{position:fixed;left:0;top:0;height:4px;width:100%;z-index:200;background:var(--grad);transform-origin:0 50%;transform:scaleX(0);}
+
+      /* 2. Shimmering gradient headline */
+      .hero h1 em{background:linear-gradient(90deg,var(--c2),var(--c1),var(--c3),var(--c2));background-size:300% 100%;
+        -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite;}
+      @keyframes shimmer{to{background-position:300% 0;}}
+
+      /* 3. Colourful news bar */
+      .ticker{background:linear-gradient(90deg,var(--c1),var(--c4),var(--c2),var(--c1));background-size:300% 100%;animation:shimmer 18s linear infinite;}
+      .ticker-track span b{color:#fff;}
+
+      /* 4. Living numbers band */
+      .stats{background:linear-gradient(120deg,var(--dark),var(--dark-2),color-mix(in srgb,var(--c4) 55%,var(--dark)),var(--dark));
+        background-size:300% 300%;animation:drift 16s ease-in-out infinite;}
+      @keyframes drift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+      .stat-num{background:linear-gradient(90deg,var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+      /* 5. Full-width colour bands behind alternate sections */
+      #meet,#shorts,#reel,#start{position:relative;}
+      #meet{background:color-mix(in srgb,var(--c1) 9%,var(--bg));box-shadow:0 0 0 100vmax color-mix(in srgb,var(--c1) 9%,var(--bg));clip-path:inset(0 -100vmax);}
+      #start{background:color-mix(in srgb,var(--c3) 12%,var(--bg));box-shadow:0 0 0 100vmax color-mix(in srgb,var(--c3) 12%,var(--bg));clip-path:inset(0 -100vmax);}
+      #reel{background:color-mix(in srgb,var(--c4) 10%,var(--bg));box-shadow:0 0 0 100vmax color-mix(in srgb,var(--c4) 10%,var(--bg));clip-path:inset(0 -100vmax);}
+
+      /* 6. Gradient eyebrows + accent bar under section titles */
+      .sec-eyebrow{background:linear-gradient(90deg,var(--c1),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;}
+      h2.sec-title::after,.meet h2::after{content:"";display:block;width:56px;height:5px;border-radius:5px;margin-top:10px;background:var(--grad);}
+      .row-head h2.sec-title::after{margin-bottom:0;}
+
+      /* 7. Gradient buttons */
+      .btn-red{background:linear-gradient(90deg,var(--c1),var(--c2));background-size:150% 100%;transition:background-position .4s,transform .2s,box-shadow .2s;}
+      .btn-red:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 10px 24px -10px var(--c1);}
+
+      /* 8. Each region has its own colour (cards + filter chips) */
+      .card[data-region="europe"]{--rc:var(--c4);} .card[data-region="japan"]{--rc:var(--c1);}
+      .card[data-region="asia"]{--rc:var(--c2);}   .card[data-region="life"]{--rc:var(--c3);}
+      .card .thumb{box-shadow:0 0 0 0 transparent;transition:box-shadow .25s,transform .25s;border-bottom:4px solid var(--rc,var(--c1));}
+      .card:hover .thumb{transform:translateY(-6px);box-shadow:0 20px 36px -16px var(--rc,var(--c1));}
+      .card .card-sub:last-child{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:20px;font-weight:600;font-size:12px;
+        color:var(--rc,var(--c1));background:color-mix(in srgb,var(--rc,var(--c1)) 14%,transparent);}
+      .chip[data-region="europe"].active{background:var(--c4);} .chip[data-region="japan"].active{background:var(--c1);}
+      .chip[data-region="asia"].active{background:var(--c2);}   .chip[data-region="life"].active{background:var(--c3);color:var(--ink);}
+      .chip[data-region="all"].active{background:var(--grad);}
+
+      /* 9. Colourful story years + timeline */
+      .tl::before{background:linear-gradient(var(--c1),var(--c2),var(--c3),var(--c4));}
+      .tl-item:nth-child(4n+1){--sc:var(--c1);} .tl-item:nth-child(4n+2){--sc:var(--c2);}
+      .tl-item:nth-child(4n+3){--sc:var(--c4);} .tl-item:nth-child(4n+4){--sc:var(--c3);}
+      .tl-when{background:var(--sc);color:#fff;}
+      .tl-dot{border-color:var(--sc);}
+      .tl-card{border-top:4px solid var(--sc);}
+      .tl-card:hover{box-shadow:0 22px 40px -20px var(--sc);}
+
+      /* 10. Meet facts in different tints */
+      .meet-facts li:nth-child(2){background:color-mix(in srgb,var(--c4) 14%,#fff);}
+      .meet-facts li:nth-child(3){background:color-mix(in srgb,var(--c2) 16%,#fff);}
+      .meet-facts li:nth-child(4){background:color-mix(in srgb,var(--c3) 20%,#fff);}
+      .meet-facts li:nth-child(5){background:color-mix(in srgb,var(--c1) 12%,#fff);}
+
+      /* 11. Shorts + panels + footer get colour accents */
+      .short-card .sbadge{background:linear-gradient(90deg,var(--c1),var(--c2));}
+      .short-card:hover .sthumb{box-shadow:0 18px 32px -14px var(--c4);}
+      .short-card .sthumb{transition:box-shadow .25s;}
+      #subscribe .panel{background:linear-gradient(135deg,var(--dark),var(--dark-2));border:0;color:#fff;}
+      #subscribe .panel h2{color:#fff;} #subscribe .panel p{color:rgba(255,255,255,.82);} #subscribe .panel .handle{color:rgba(255,255,255,.6);}
+      #guestbook .panel{background:linear-gradient(135deg,color-mix(in srgb,var(--c3) 18%,#fff),color-mix(in srgb,var(--c1) 12%,#fff));}
+      .footer{border-top:0;position:relative;}
+      .footer::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad);}
+      .dot.active{background:var(--grad);}
+      .marquee{background:color-mix(in srgb,var(--c4) 10%,var(--bg));}
+
+      @media (prefers-reduced-motion:reduce){ .hero h1 em,.ticker,.stats{animation:none;} }
     </style>
   </head>
 
   <body id="top">
+    <div id="scrollBar" aria-hidden="true"></div>
     <!-- TICKER -->
     <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 
@@ -936,6 +1014,26 @@
           autoScroll(document.getElementById('marqueeTrack'), 45);
           autoScroll(document.getElementById('reelMove'), 32);
           autoScroll(document.getElementById('heroMove'), 36);
+        });
+
+        /* Scroll progress bar along the top edge */
+        safe('scroll progress', function(){
+          var bar=document.getElementById('scrollBar');
+          function prog(){ var h=document.documentElement.scrollHeight-innerHeight; bar.style.transform='scaleX('+(h>0?scrollY/h:0)+')'; }
+          addEventListener('scroll',prog,{passive:true}); prog();
+        });
+
+        /* Give every playlist card its region's colour (cards re-render on filter/search) */
+        safe('region colours', function(){
+          var names={}; Object.keys(REGIONS).forEach(function(k){ names[REGIONS[k]]=k; });
+          function tag(){
+            [].forEach.call(document.querySelectorAll('.card:not([data-region])'),function(c){
+              var subs=c.querySelectorAll('.card-sub'), t=subs.length?subs[subs.length-1].textContent:'';
+              Object.keys(names).some(function(n){ if(t.indexOf(n)!==-1){ c.dataset.region=names[n]; return true; } });
+            });
+          }
+          tag();
+          new MutationObserver(tag).observe(document.querySelector('main'),{childList:true,subtree:true});
         });
       })();
     </script>
